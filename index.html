@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lähteülesande vorm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Paigutus: ülal tööriistariba ja olek, vasakul peatükid, paremal tabelid ridadena (töö · valik · nõue · KÜ täpsustus) */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --ink2:#4a5866; --muted:#7c8894;
+  --line:#d9e0e6; --line2:#e9edf1; --accent:#1f5f99; --accent-soft:#e3edf7;
+  --bad:#b42318; --bad-soft:#fdecea; --warn:#a15c00; --warn-soft:#fff4e0; --ok:#1b7a47; --ok-soft:#e6f4ec;
+  --field:#fffdf3; --field-line:#d6c58a;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161b; --panel:#182029; --ink:#e8edf2; --ink2:#b3bec9; --muted:#8693a0;
+  --line:#2c3743; --line2:#222c36; --accent:#79afe3; --accent-soft:#1c3046;
+  --bad:#ff8a80; --bad-soft:#3a1d1b; --warn:#f2b45c; --warn-soft:#3a2c14; --ok:#6fd19c; --ok-soft:#163223;
+  --field:#1d252e; --field-line:#5d5536; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161b; --panel:#182029; --ink:#e8edf2; --ink2:#b3bec9; --muted:#8693a0;
+  --line:#2c3743; --line2:#222c36; --accent:#79afe3; --accent-soft:#1c3046;
+  --bad:#ff8a80; --bad-soft:#3a1d1b; --warn:#f2b45c; --warn-soft:#3a2c14; --ok:#6fd19c; --ok-soft:#163223;
+  --field:#1d252e; --field-line:#5d5536; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{max-width:1400px;margin:0 auto;padding:10px 16px;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0}
+.eyebrow{font:600 11px/1.2 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1.app{font:600 18px/1.25 var(--sans);margin:2px 0 0;text-wrap:balance}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+:root[data-theme="dark"] .btn.primary{color:#0d1823}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0d1823}}
+.btn.danger.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.status{max-width:1400px;margin:0 auto;padding:0 16px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meter{flex:1 1 220px;max-width:340px;height:8px;background:var(--line2);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;border:1px solid transparent;background:var(--line2);color:var(--ink2);cursor:pointer}
+.chip b{font-variant-numeric:tabular-nums;font-weight:600}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip[aria-pressed="true"]{border-color:currentColor}
+.saved{font-size:12px;color:var(--muted);margin-left:auto}
+.layout{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.nav{display:none}}
+.nav{position:sticky;top:118px;align-self:start;max-height:calc(100vh - 134px);overflow:auto;font-size:13px}
+.nav a{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:4px 8px;border-radius:5px;color:var(--ink2);text-decoration:none}
+.nav a:hover{background:var(--accent-soft);color:var(--ink)}
+.nav a.h1{font-weight:600;color:var(--ink);margin-top:8px}
+.nav .n{flex:none;line-height:18px;margin-top:1px;font-variant-numeric:tabular-nums;font-size:11.5px;border-radius:9px;padding:0 6px;background:var(--bad-soft);color:var(--bad)}
+.nav .n.w{background:var(--warn-soft);color:var(--warn)}
+.nav .n.ok{background:transparent;color:var(--ok)}
+main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.intro p{margin:0 0 8px;color:var(--ink2)}
+.intro p:last-child{margin:0}
+.intro strong{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.legend span{display:inline-flex;gap:8px;align-items:flex-start}
+.legend i{flex:none;margin-top:2px}
+.legend i{width:4px;height:14px;border-radius:2px;display:inline-block}
+h2.sec{font:600 20px/1.25 var(--sans);margin:18px 0 0;scroll-margin-top:130px;text-wrap:balance}
+h3.sub{font:600 16px/1.3 var(--sans);margin:4px 0 0;scroll-margin-top:130px}
+details.text{color:var(--ink2);font-size:13px}
+details.text summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin:2px 0}
+details.text p{margin:6px 0}
+details.text ul{margin:6px 0;padding-left:20px}
+.cap{font:600 12.5px/1.3 var(--cond);letter-spacing:.02em;color:var(--ink2);margin:6px 0 6px}
+.tbl{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.thead,.row{display:grid;grid-template-columns:minmax(150px,1.05fr) minmax(170px,1fr) minmax(160px,1.15fr) minmax(170px,1.1fr);gap:0 14px;padding:9px 12px 9px 14px}
+.kv .thead,.kv .row{grid-template-columns:minmax(150px,1fr) minmax(220px,2.2fr)}
+.nn .thead,.nn .row{grid-template-columns:minmax(150px,1.05fr) minmax(170px,1fr) minmax(330px,2.25fr)}
+.thead{font:600 11px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--line2);padding-top:7px;padding-bottom:7px}
+.row{border-top:1px solid var(--line2);position:relative;scroll-margin-top:140px}
+.row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+.row.missing::before{background:var(--bad)}
+.row.basis::before,.row.conflict::before{background:var(--warn)}
+.row.flash{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:var(--accent-soft)}to{background:transparent}}
+@media (prefers-reduced-motion: reduce){.row.flash{animation:none;background:var(--accent-soft)}.meter i{transition:none}}
+.lab{font-weight:500;padding-top:5px}
+.lab small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fields{display:flex;flex-direction:column;gap:6px}
+.ctl .fields label{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:10px}
+.ctl .fields input{font-size:14px;padding:6px 8px}
+@media (max-width:760px){.ctl .fields label{grid-template-columns:1fr;gap:3px}}
+.ctl label{font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+select,textarea,input[type=text],input[type=tel],input[type=email]{width:100%;border:1px solid var(--field-line);background:var(--field);border-radius:6px;padding:5px 7px;min-width:0}
+select{cursor:pointer}
+select.empty{color:var(--muted)}
+textarea{resize:vertical;min-height:34px;line-height:1.35}
+.fixed{padding:5px 0;font-weight:600}
+.note{font-size:12.5px;color:var(--ink2);padding-top:5px}
+.note p{margin:0 0 4px}
+.note.na{color:var(--muted)}
+.note.na p{text-decoration:line-through;text-decoration-color:var(--line)}
+.note .na-tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-bottom:4px;text-decoration:none}
+.msg{grid-column:1/-1;font-size:12.5px;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.msg span.m{color:var(--bad)}
+.msg span.b,.msg span.c{color:var(--warn)}
+.msg:empty{display:none}
+.lisa{padding:9px 12px 11px 14px;border-top:1px solid var(--line2);display:grid;grid-template-columns:minmax(150px,1.05fr) minmax(0,4.4fr);gap:0 14px}
+.kv .lisa{grid-template-columns:minmax(150px,1fr) minmax(220px,2.2fr)}
+.grp{padding:9px 14px 10px;border-top:1px solid var(--line2);background:var(--line2);font-size:12.5px;color:var(--ink2)}
+.grp .grp-t{font-weight:600;color:var(--ink);font-size:13px;margin-bottom:3px}
+.grp p{margin:0 0 2px}
+.ctl.off label span{color:var(--muted)}
+.ctl.off select{opacity:.55;cursor:not-allowed}
+textarea.def{font-style:italic;color:var(--ink2)}
+.sheet .it,p.it{font-style:italic}
+.cond-off{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;color:var(--muted);font-size:13px}
+.static .srow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:7px 12px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}
+.static .srow.sub{background:var(--line2);font-weight:600;color:var(--ink)}
+.static .srow p{margin:0 0 3px}
+@media (max-width:760px){
+  .top{position:static}
+  .thead{display:none}
+  .row,.kv .row,.nn .row,.lisa,.kv .lisa{grid-template-columns:1fr;gap:6px}
+  .note{padding-top:0}
+  .static .srow{grid-template-columns:1fr}
+}
+.ads-list{position:absolute;left:0;right:0;top:100%;z-index:15;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:300px;overflow:auto}
+.ads-list[hidden]{display:none}
+.ads-item{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ads-item.on,.ads-item:hover{background:var(--accent-soft)}
+.ads-main{min-width:0}
+.ads-sub{flex:none;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ads-hint{font-size:12px;color:var(--muted);margin-top:4px}
+.ads-hint[hidden]{display:none}
+.ky-pick{display:inline-block;margin:4px 6px 0 0;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 8px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.ky-pick:hover{background:var(--accent-soft)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13.5px;max-width:min(560px,92vw);z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}
+.overlay{position:fixed;inset:0;background:rgba(10,15,20,.55);z-index:40;display:flex;justify-content:center;padding:24px 12px;overflow:auto}
+.overlay[hidden]{display:none}
+.sheet{background:#fff;color:#111;max-width:860px;width:100%;border-radius:6px;padding:36px 44px;font:12.5px/1.45 Calibri,Carlito,var(--sans);align-self:flex-start;color-scheme:light}
+.sheet .x{float:right}
+.sheet h1{font-size:20px;color:#1f3b57;margin:0 0 4px}
+.sheet .meta{color:#595959;margin-bottom:16px}
+.sheet h2{font-size:16px;color:#1f3b57;margin:22px 0 8px}
+.sheet h3{font-size:13.5px;color:#1f3b57;margin:16px 0 6px}
+.sheet p{margin:0 0 6px;text-align:justify}
+.sheet li{margin:0 0 3px}
+.sheet .tcap{font-size:11.5px;color:#404040;margin:10px 0 4px}
+.sheet table{border-collapse:collapse;width:100%;margin-bottom:10px;table-layout:fixed}
+.sheet td{border:1px solid #bfbfbf;padding:3px 5px;vertical-align:top;font-size:11px}
+.sheet td p{margin:0;text-align:left}
+.sheet tr.hdr td{background:#d9e2ec;font-weight:600}
+.sheet tr.sub td{background:#eef2f6;font-weight:600}
+.sheet .red{color:#c00000}
+.sheet .mut{color:#7f7f7f;font-style:italic}
+.sheet .b{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.intro ol.howto{margin:4px 0 10px;padding-left:22px}.intro ol.howto li{margin:3px 0}
+.kuwrap{display:flex;flex-direction:column;gap:3px;min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.35}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand">
+      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 14:25</span>
+      <h1 class="app">Projekteerimis-ehitustöövõtu lähteülesande vorm</h1>
+    </div>
+    <div class="tools">
+      <button class="btn primary" id="btnDocx" type="button">Laadi alla Word</button>
+      <button class="btn" id="btnPreview" type="button">Eelvaade</button>
+      <button class="btn" id="btnJson" type="button">Salvesta fail (JSON)</button>
+      <label class="btn" for="fileIn">Ava salvestus…</label>
+      <input id="fileIn" type="file" accept=".json,application/json" class="sr">
+      <button class="btn" id="btnCsv" type="button">CSV</button>
+      <button class="btn danger" id="btnClear" type="button">Tühjenda</button>
+    </div>
+  </div>
+  <div class="status" aria-live="polite">
+    <div class="meter" title="Täidetud väljad"><i id="meterFill"></i></div>
+    <span class="chip ok" id="chDone"><b id="nDone">0</b> / <b id="nTotal">0</b> täidetud</span>
+    <button class="chip warn" id="chBasis" type="button" aria-pressed="false"><b id="nBasis">0</b> täpsustus puudu</button>
+    <button class="chip warn" id="chConflict" type="button" aria-pressed="false"><b id="nConflict">0</b> vastuolu või viga</button>
+    <span class="saved" id="savedAt"></span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="nav" id="nav" aria-label="Peatükid"></nav>
+  <main id="main">
+    <section class="card intro" id="intro">
+      <p><strong>Kuidas täita</strong></p>
+      <ol class="howto">
+        <li>Alusta tabelist 1. Kirjuta aadress ja vali see loendist. Vorm täidab ehitisregistri andmed tabelis 2, kontrolli need üle.</li>
+        <li>Vali igal real üks variant. Hankesse minevasse dokumenti ei tohi jääda valimata ridu. Kui real on lisavalikud (nt kogus või suurus), muutuvad need aktiivseks pärast põhivaliku tegemist.</li>
+        <li>Veerus „KÜ soovid ja täpsustused“ on kaldkirjas põhja selgitus. Võid selle jätta, täpsustada või muuta. Lisa sinna ühistu soovid, kogused ja ulatus (nt kas vahetatakse kogu torustik või ainult osa sellest).</li>
+        <li>Vali igal real konkreetne lahendus, sest pakkujad arvutavad hinna nende valikute järgi. Kui valid „Pakkuja valik“, märgib pakkuja pakkumuses, millise lahendusega ta arvestas. Kui valid „Vahetatakse osaliselt“, kirjuta juurde maht (m², tk või %).</li>
+        <li>Kui soovid midagi, mida põhjas ei ole, kirjuta see tabeli alla lahtrisse „Lisamärkused“.</li>
+        <li>Peatükis 5 lisa fotod ja olemasolevad dokumendid (failinimi või link).</li>
+        <li>Ülal näed, mitu rida on täidetud ning kus on täpsustus puudu või vastuolu. Klõps loenduril näitab need read.</li>
+        <li>Valmis lähteülesande laadi alla Wordi failina (nupp „Laadi alla Word“), see läheb hankesse. Täitmine salvestub sinu brauserisse. Konsultandiga jagamiseks või varundamiseks salvesta JSON-fail ja ava see hiljem nupuga „Ava salvestus…“.</li>
+      </ol>
+      <div class="legend">
+        <span><i style="background:var(--warn)"></i>Oranž joon rea ees tähendab, et rida vajab tähelepanu: täpsustus on puudu või valik on vastuolus mõne teise valikuga. Mida teha, on kirjas rea all oranžis tekstis.</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Lähteülesande eelvaade">
+    <button class="btn x" id="btnClose" type="button">Sulge</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="form-data" type="application/json">[{"k":"title","t":"Tehaselise rekonstrueerimise projekteerimis-ehitustöövõtu lähteülesanne"},{"k":"p","t":"Projekteerimis-ehitustöövõtu puhul on detailne lähteülesanne väga oluline, sest lähteülesande alusel tehakse hange, leitakse töövõtja ja sõlmitakse leping. Peale lepingu sõlmimist üldjuhul lähteülesandes toodud lahendusi muuta või teostatavaid töid lisada ei ole võimalik.","intro":true},{"k":"p","t":"Lähteülesande eesmärk on välja tuua teemad, mis tuleb rekonstrueerimise planeerimisel läbi mõelda. Vastavalt vajadusele võib lähteülesannet täiendada või muuta. Näiteks lisada gaasivarustuse osa.","intro":true},{"k":"p","t":"Lisaks sellele, kas tööd tehakse (JAH/EI), tuleb täpsustada ka soovitud lahendust. Näiteks veetorustiku uuendamise puhul märkida, kas soovitakse kogu torustiku uuendamist või ainult teatud osade uuendamist.","intro":true},{"k":"p","t":"Versioon 2.0 (23.11.2026). Muudatused: tööde tabelitesse on lisatud veerg „KÜ soovid ja täpsustused“; valikud JAH/EI + lahendus on ühendatud üheks valikuks; lisatud on peatükk „Gaasivarustus“; kaasnevate tegevuste (kasutusluba, materjalide tagavarakogused, termograafia, õhulekke test) juurde on lisatud valik JAH/EI; parandatud on aknalaudade materjali ja energiaklassi valikud.","intro":true},{"k":"p","t":"Kuidas tabeleid täita. Veerus „Valik“ vali üks variant; hanke dokumenti ei tohi jääda ühtegi „\u003cTee valik>“. Veerg „Nõue / selgitus“ on põhja tekst, mis kehtib valitud lahenduse korral, seda ei muudeta. Veergu „KÜ soovid ja täpsustused“ kirjuta korteriühistu soovid, kogused ja ulatus. Kui valik on „Otsustatakse koostöös projekteerijaga“, „Võimalusel säilitatakse“, „Vahetatakse välja, kus vaja“ või „Pakkuja valik“, kirjuta sinna, millise lahendusega pakkuja peab hinna arvutamisel arvestama (nt „arvestada kõigi siugtorude vahetusega“). Lahendus võib projekteerimisel täpsustuda, aga pakkumused jäävad võrreldavaks.","intro":true},{"k":"h1","n":"1","t":"Üldosa"},{"k":"p","t":"Töömahuks on korterelamu rekonstrueerimiseks vajalikud projekteerimis- ja ehitustööd."},{"k":"p","t":"Tellija on korteriühistu (KÜ). Töövõtja on projekteerimis-ehitustöövõtja, kelle töömahtu kuulub ka projekteerimine."},{"k":"p","t":"Lähteülesande ja toetuse määruse nõuete vastuolu korral on määravaks toetuse aluseks oleva määruse tingimused. Kui lähteülesande nõue on määruse nõudest rangem, kehtib rangem nõue."},{"k":"p","t":"Kui tabelis on valitud „Pakkuja valik“, märgib pakkuja pakkumuses, millise lahendusega ta arvestas."},{"k":"table","id":"t1","num":1,"cap":"Tabel 1. Tellija andmed","kind":"kv","rows":[{"id":"t1r1","label":"Aadress","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true},{"id":"t1r2","label":"Korteriühistu","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true},{"id":"t1r5","label":"KÜ esindaja kontaktandmed lähteülesannet puudutavates küsimustes","main":null,"fixed":null,"subs":[],"note":[],"fields":[{"lab":"Nimi","type":"text","ac":"name"},{"lab":"Telefon","type":"tel","ac":"tel"},{"lab":"E-posti aadress","type":"email","ac":"email"}]}],"lisa":false,"kuLabel":"Väärtus"},{"k":"table","id":"t2","num":2,"cap":"Tabel 2. Rekonstrueeritav hoone","kind":"kv","rows":[{"id":"t2r1","label":"Ehitisregistri kood","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true},{"id":"t2r2","label":"Korruste arv","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true},{"id":"t2r3","label":"Korterite arv","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true},{"id":"t2r6","label":"Esmane kasutus (aasta)","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r7","label":"Välisseina liik","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r8","label":"Suletud netopind, m²","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r9","label":"Eluruumide pind, m²","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r4","label":"Kütteallikas (kaugküte, gaasikatel, ahjud jms)","main":null,"fixed":null,"subs":[{"lab":"Pealmine kütteallikas","opts":["Katel (puitpellet)","Katel (segapuit)","Katel (gaas)","Päikesekollektor","Ahi, kamin või pliit","Elektriotseküte","Kaugküte","Tõhus kaugküte","Maasoojuspump","Õhk-vesi soojuspump","Õhk-õhk soojuspump","Väljatõmbeõhu soojuspump","Koostootmisseade","Heitvee soojustagasti","Kondensatsioonikatel","Soojaveeboiler","Muu, vaata lisamärkused"],"def":""}],"note":[]},{"id":"t2r5","label":"Gaasiseadmed korterites (ei ole/on – seadmete loetelu)","main":{"opts":["ei ole","on – täida peatükk „Gaasivarustus“"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t2r15","label":"Energiamärgis","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2g1","grp":true,"label":"Hinnangulised andmed LOD2 3D mudeli järgi","subs":[],"note":[],"text":["Andmed on võetud ehitisregistri LOD2 3D mudelist. Need on hinnangulised ja üle kontrollimata.","Andmed ei ole mõeldud pakkumuse koostamisel pindalade arvutamise aluseks. Pakkumuse koostamiseks vajalike mahtude leidmine on pakkuja ülesanne."]},{"id":"t2r10","label":"Välisseinte pindala koos avatäidetega, m²","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r11","label":"Katuse pindala, m²","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r12","label":"Hoone pikkus, m","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r13","label":"Hoone laius, m","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t2r14","label":"Hoone kõrgus, m","main":null,"fixed":null,"subs":[],"note":[],"input":true}],"lisa":true,"kuLabel":"Väärtus"},{"k":"table","id":"t3","num":3,"cap":"Tabel 3. Olemasolevad projektid","kind":"choice","rows":[{"id":"t3r1","label":"Inventariseerimise joonised","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t3r4","label":"Eelnevalt koostatud rekonstrueerimisprojektid","main":{"opts":["Olemas, kasutatav lähtematerjalina","Olemas, ainult üksik eriosa (nt küte, elekter)","Olemas, ei ole kasutatav","Puudub"],"def":""},"fixed":null,"subs":[],"note":[],"ph":"Koostaja, aasta, töö nr, eriosad"},{"id":"t3r7","label":"Geodeetiline alusplaan","main":{"opts":["JAH – lisatud lähteülesandele","EI – koostab Töövõtja"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Alusplaan peab olema kuni 2 aastat vana.","hint":"Lisatud alusplaani faili nimi kirjuta peatüki 5 lisade tabelisse."}],"lisa":true,"kuLabel":"Märkused","nonote":true},{"k":"table","id":"t3b","num":4,"cap":"Tabel 4. Ehitusuuringud","kind":"choice","lisa":true,"kuLabel":"Märkused","nonote":true,"rows":[{"id":"t3r6","label":"Eelnevalt teostatud ehitusuuringud","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"ph":"Uuringu liik, teostaja, aasta (nt ventilatsioonikanalite videouuring, ehitise audit)"},{"id":"t3g1","grp":true,"label":"Hanke käigus tehtavad uuringud","subs":[],"note":[],"text":["Märgi JAH, kui uuringu teeb Töövõtja ja arvestab selle pakkumuse hinda. Olemasolevad uuringud märgi reale „Eelnevalt teostatud ehitusuuringud“. Gaasipaigaldise audit on peatükis „Gaasivarustus“."]},{"id":"t3u1","label":"Geodeetiline alusplaan","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t3u2","label":"Ventilatsioonikanalite videouuring","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t3u3","label":"Konstruktsioonide tehnilise seisukorra uuring","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t3u4","label":"Asbesti ja teiste ohtlike ainete uuring","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t3u5","label":"Elektripaigaldise audit","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]}]},{"k":"table","id":"t4","num":5,"cap":"Tabel 5. Eelnevalt teostatud rekonstrueerimistööd","kind":"choice","rows":[{"id":"t4r1","label":"Katusekatte vahetus","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, materjal ja paksus, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r2","label":"Katuslae või pööningu soojustamine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, materjal ja paksus, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r3","label":"Otsaseinte soojustamine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, materjal ja paksus, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r3b","label":"Pikifassaadide soojustamine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, materjal ja paksus, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r4","label":"Sokli soojustamine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, materjal ja paksus, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r5","label":"Sillutisriba uuendamine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, materjal, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r6","label":"Akende vahetus","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Eemaldatakse, paigaldatakse uued","Keldri aknad säilitatakse, teised vahetatakse","Keldri aknad säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)"],"def":""}],"note":[],"ph":"Aasta, % vahetatud akendest, aknatüüp, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r7","label":"Küttesüsteemi rekonstrueerimine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus (nt soojussõlm, torustik, radiaatorid), kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r8","label":"Veetorustike vahetus","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus (nt püstikud, magistraalid, hooneväline osa), kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r9","label":"Kanalisatsioonitorustike vahetus","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus (nt püstikud, magistraalid, hooneväline osa), kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r10","label":"Elektrisüsteemi uuendamine","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus (nt peakilp, magistraalliinid, korrusekilbid), kas dokumentatsioon on olemas","subsWhen":"^Tehtud"},{"id":"t4r11","label":"Tuletõkestustööd","main":{"opts":["Tehtud kogu hoones","Tehtud osaliselt","Ei ole tehtud","Teadmata"],"def":""},"fixed":null,"subs":[{"lab":"Edasine lahendus","opts":["Säilitatakse","Säilitatakse, kui seisukord lubab (otsustatakse projekteerimisel)","Eemaldatakse, tehakse uuesti"],"def":""}],"note":[],"ph":"Aasta, ulatus, kas dokumentatsioon on olemas","subsWhen":"^Tehtud"}],"lisa":true,"kuLabel":"Märkused (tööde lühikirjeldus)","nonote":true},{"k":"h2","n":"1.1","t":"Üldised kvaliteedinõuded"},{"k":"p","t":"Koostatud projekt peab järgima kehtivaid õigusakte, standardeid, tehnilisi norme ja kvaliteedinõudeid. Kvaliteedinõuete osas tuleb järgida RYL ning RT kartoteegi normatiive, juhiseid ja tootekartoteeke või muid samaväärseid kvaliteedinõudeid sätestavate dokumentide nõudeid."},{"k":"p","t":"Peamised projektdokumentatsiooni koostamise alusdokumendid:"},{"k":"li","t":"Majandus- ja taristuministri määrus „Nõuded ehitusprojektile“"},{"k":"li","t":"Majandus- ja kommunikatsiooniministri määrus „Ehitusmaterjalidele ja -toodetele esitatavad nõuded ja nende nõuetele vastavuse tõendamise kord“"},{"k":"li","t":"Siseministri määrus „Ehitisele esitatavad tuleohutusnõuded“"},{"k":"li","t":"EVS 932 Ehitusprojekt"},{"k":"li","t":"EVS 812 Ehitiste tuleohutus"},{"k":"li","t":"EVS 835 Hoone veevärk"},{"k":"li","t":"EVS 842 Ehitiste heliisolatsiooninõuded. Kaitse müra eest"},{"k":"li","t":"EVS 844 Hoone kütte projekteerimine"},{"k":"li","t":"EVS 846 Hoone kanalisatsioon"},{"k":"li","t":"EVS 860 Tehniliste paigaldiste termiline isoleerimine"},{"k":"li","t":"EVS-EN 16798. Hoonete energiatõhusus. Hoonete ventilatsioon. Osa 1: Sisekeskkonna lähteandmed hoonete energiatõhususe projekteerimiseks ja hindamiseks, lähtudes siseõhu kvaliteedist, soojuslikust keskkonnast, valgustusest ja akustikast."},{"k":"li","t":"EVS-HD 60364 Ehitiste elektripaigaldised"},{"k":"li","t":"EJKÜ soovitus / 2019 Soojussõlmed, juhised ja eeskirjad"},{"k":"p","t":"Tuleohutuse osas lähtuda juhendmaterjalist „Korterelamute renoveerimine tehaseliste fassaadielementidega” https://www.rescue.ee/files/Materjalid/2023-12-20-korterelamute-renoveerimise-tuleohutusnouded.pdf?196a839d30"},{"k":"p","t":"Hoone piirde ja kandekonstruktsioonide kavandatav kestvus pärast rekonstrueerimist on vähemalt 50 aastat. Tehnosüsteemide kavandatav töö- ja kasutusiga pärast rekonstrueerimist on vähemalt 25 aastat."},{"k":"h2","n":"1.2","t":"Toetuse määruse tingimustest tulenevad üldised tehnilised nõuded"},{"k":"p","t":"Rekonstrueerimistööd peavad vastama järgnevatele tehnilistele nõuetele:"},{"k":"li","t":"energiatõhususarvu klass vähemalt C (energiatõhususarv ETA ≤150 kWh/(m²*a));"},{"k":"li","t":"välisseinte soojusläbivus U≤0,20 W/(m²*K); nõue ei kohaldu välisseina osadele, kuhu ei ole tehnilistel põhjustel mõistlik vajaliku paksusega soojustust paigaldada;"},{"k":"li","t":"katuse soojusläbivus U≤0,12 W/(m²*K);"},{"k":"li","t":"vahetatakse kõik sisekliima tagamisega ruumide aknad; paigaldatavate akende kompleksne soojusläbivus paigaldatuna U≤1,10 W/(m²*K);"},{"k":"li","t":"keskküttesüsteem peab olema vähemalt korteripõhiselt reguleeritav; radiaatoritele paigaldatakse piirajatega varustatud termostaatventiilid, mis võimaldavad reguleerida ruumi temperatuuri vahemikus 18–23 °C;"},{"k":"li","t":"soojussõlmes peab vastavate soojustarbijate olemasolul olema ruumide kütteks, sooja vee valmistamiseks ja ventilatsiooniõhu kütteks kasutatav energia eraldi mõõdetav;"},{"k":"li","t":"kaugküttega korterelamus tuleb luua soojussõlme välisele elektritoitele ümberlülitamise võimalus;"},{"k":"li","t":"paigaldatavatel soojuspumpadel peab olema Eurovent või EHPA (Euroopa Soojuspumba Liit) väljastatud sertifikaat ja tootelehel peab olema kinnitatud soojuspumba SCOP vastavalt standardile EVS-EN 14511 või samaväärsetele nõuetele;"},{"k":"li","t":"soojuspumba kasutamisel peab soojuspumba tarbitav elekter ja toodetav soojusenergia olema eraldi arvestitega mõõdetav;"},{"k":"li","t":"korterites asuvad ruumiõhust sõltuvad loomuliku tõmbega korstnalõõriga ühendatud gaasiveesoojendid või gaasikatlad tuleb eemaldada, välja arvatud kinnise põlemiskambriga ruumiõhust sõltumatud gaasiveesoojendid või gaasikatlad;"},{"k":"li","t":"paigaldatakse soojustagastusega sissepuhke ja väljatõmbe ventilatsioonisüsteem, mis teenindab kõiki korterite ruume, või soojuspumbaga soojustagastusega väljatõmbe ventilatsioonisüsteem, mis tagab võrdväärse sisekliima ja on varustatud välisõhu eelsoojendamise ja filtreerimise seadmetega nagu värske õhu radiaatorid;"},{"k":"li","t":"ventilatsiooniseadmetena kasutatakse kompleksseid, asjakohastele standarditele või samaväärsetele nõuetele vastavaid seadmeid, mille kohta on detailne tehniline dokumentatsioon; seadmetel peab olema kehtiv Eurovent sertifikaat või sertifitseeritud labori testraport;"},{"k":"li","t":"sissepuhke-väljatõmbe ventilatsiooniseadmetel peab olema järelküttekalorifeer, mis võimaldab tagada sissepuhketemperatuuri 18 °C;"},{"k":"li","t":"sissepuhke välisõhuvooluhulgad vähemalt 10 l/s magamis- ja elutubades müratasemel mitte üle 25 dB(A);"},{"k":"li","t":"väljatõmbe õhuvooluhulgad 1-toaliste korterite WC-s ja pesuruumis kokku vähemalt 10 l/s ja köögis 6 l/s, 2-toaliste korterite WC-s ja pesuruumis kokku vähemalt 15 l/s ja köögis 8 l/s, 3- ja enamatoaliste korterite WC-s vähemalt 10 l/s, pesuruumis vähemalt 15 l/s ja köögis 8 l/s;"},{"k":"li","t":"võimaluse korral kohandatakse varjumiskoht."},{"k":"p","t":"Tehniliste nõuete erisused"},{"k":"p","t":"Kui ventilatsioonisüsteemi projekteerimisel, ehitamisel või mõõdistamisel selgub, et mõne ruumi väljatõmbe õhuvooluhulka ei ole objektiivsetel põhjustel võimalik täita, loetakse nõue täidetuks, kui kogu korteri õhuvahetuskordsus on vähemalt 0,5 1/h. Seda erisust võib kasutada kuni 20 protsendil korterelamu korteritest."},{"k":"p","t":"Varem tehtud rekonstrueerimistöid arvestatakse järgmiselt. Kui keskküttesüsteem on varem rekonstrueeritud korteripõhiselt reguleeritavaks, ei pea radiaatoritele paigaldatud termostaatventiile vahetama temperatuuri piiranguga termostaatventiilide vastu. Kui katus või otsaseinad on varem soojustatud, ei ole nende ümbertegemine kohustuslik ja soojusläbivuse nõue tagatakse varem soojustamata välispiirete ulatuses."},{"k":"p","t":"Kaugküttevõrguga ühendamata korterelamu või kaugküttega, mis töötab ainult kütteperioodil, ühendatud korterelamu, kus sooja tarbevett valmistatakse lokaalselt elektriboileritega, rekonstrueerimisel saavutatakse rekonstrueerimistööde elluviimisel energiatõhususarv, mis vastab vähemalt energiatõhususarvu klassile D. Nimetatud erisus ei laiene kaugküttevõrguga ühendamata korterelamule, mis rekonstrueerimise käigus ühendatakse kaugküttevõrguga."},{"k":"p","t":"Tõhusa kaugküttevõrguga, mis töötab aasta läbi, ühendatud korterelamu rekonstrueerimisel on väljatõmbeõhu soojuspumba kasutamine lubatud viie või enama korrusega korterelamutes."},{"k":"h2","n":"1.3","t":"Ehitusprojekt"},{"k":"p","t":"Kõik projekti osad esitatakse Tellijale kooskõlastamiseks."},{"k":"p","t":"Eeltoodetud soojustuselementide tootmiseks ja paigaldustööde läbiviimiseks tuleb koostada tööprojekt ja tootejoonised. Samuti tuleb teostada olemasoleva hoone mõõdistamine. Mõõdistamisel tuleb kasutada laserskaneerimise tehnoloogiat (vt COBIM osa 2 Lähteolukorra modelleerimine, 4.1.3 Kolmas tase: mõõdistamine laserskaneerimise teel). Nõuded mõõdistamisele:"},{"k":"li","t":"Punktipilve tihedus 5 mm või tihedam, et seinte kõverused oleksid määratavad"},{"k":"li","t":"Hoone mõõdistusmudel peab olema piisavalt detailne, et vajadusel teostada fragmentlõikeid ja –vaateid hoone erinevatest osadest."},{"k":"p","t":"Projektdokumentatsioon antakse valmimisel Tellijale üle digitaalselt allkirjastatuna digitaalsel andmekandjal koos vastavate lubade ja kooskõlastustega. Digitaalne eksemplar peab sisaldama kogu projektmaterjali koos vastava sisujuhiga."},{"k":"p","t":"Töövõtja ülesandeks on taotleda kõik projekteerimise alustamiseks vajalikud load ja kooskõlastused. Sellega seotud kulu ja lõivud tasub Töövõtja ja neid kulusid tuleb arvestada projekteerimistööde maksumuses."},{"k":"li","t":"Lähteandmete hankimine (sh. tehnovõrkude valdajate tehnilised tingimused) lähtudes vajadusest;"},{"k":"li","t":"Ehitusloa hankimine koos vajalike riigilõivude tasumisega ja kooskõlastuste hankimisega päästeameti, võrguvaldajatega ja muude nõutud ametkondadega; võimalikud täiendavad kooskõlastused ametkondadega, mida ei ole loetletud ja mida määrab kohalik omavalitsus."},{"k":"li","t":"Projektdokumentides kooskõlastustega nõutud muudatuste sisseviimine."},{"k":"li","t":"Ehitusprojekti koosseisu peab kuuluma jäätmekava."},{"k":"p","t":"Projekteerija töövõtu mahtu kuulub ka projekteerija autorijärelevalve rekonstrueerimistööde käigus kuni rekonstrueerimistööde valmimiseni."},{"k":"table","id":"t5","num":6,"cap":"Tabel 6. Ehitusprojekti staadiumid","kind":"choice","rows":[{"id":"t5r1","label":"Eelprojekt","main":{"opts":["JAH","EI – eelprojekt on juba olemas"],"def":"JAH"},"fixed":null,"subs":[],"note":[],"kuDef":"Eelprojekt koostatakse üldise lahenduse kooskõlastamiseks ja ehitusloa taotlemiseks. Hoone arhitektuurne kontseptsioon töötatakse välja koostöös Tellijaga."},{"id":"t5r2","label":"Põhiprojekt","main":{"opts":["JAH","EI – põhiprojekt on juba olemas"],"def":"JAH"},"fixed":null,"subs":[],"note":[]},{"id":"t5r3","label":"Tööprojekt","main":null,"fixed":"JAH","subs":[],"note":[],"kuDef":"Ehitusprojekt koostatakse kõigis osades (arhitektuur, konstruktsioonid, tehnosüsteemid) tööprojekti staadiumis. Eeltoodetud elementide tootmiseks koostatakse lisaks tootejoonised."}],"lisa":true,"kuLabel":"KÜ täpsustus","nonote":true},{"k":"h2","n":"1.4","t":"Energiatõhusus"},{"k":"p","t":"Energiatõhususarvutused teostatakse eelprojekti ja põhiprojekti (kui lähteandmed on võrreldes eelprojektiga muutunud) staadiumites vastavalt lähteandmetele (nt. tehnosüsteemid ja piirdetarindite tehnilised parameetrid)."},{"k":"p","t":"Väljastatakse arvutuslik energiamärgis (ETA märgis)."},{"k":"table","id":"t6","num":7,"cap":"Tabel 7. Planeeritav energiamärgis","kind":"choice","rows":[{"id":"t6r1","label":"Planeeritav energiamärgise klass (A, B, C; D ainult toetuse erisuse korral)","main":{"opts":["A","B","C","D (ainult toetuse erisuse korral)","toetuse tingimustes nõutav (C)"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"kuLabel":"KÜ täpsustus","nonote":true},{"k":"h1","n":"2","t":"Arhitektuur ja konstruktsioonid"},{"k":"h2","n":"2.1","t":"Asendiplaan"},{"k":"p","t":"Asendiplaani osa koostatakse mahus, mis on vajalik ehitusloa taotlemiseks, tabelis „Planeeritavad tööd“ (hoonevälised tööd) valitud tööde ehitamiseks ja tööde käigus kahjustatud alade taastamiseks. Asendiplaanil näidatakse ka olemasolevate ja kavandatavate rajatiste (parkla, prügimaja, rattaparkla, mänguväljak jms) asukohad."},{"k":"h2","n":"2.2","t":"Hoonevälised tööd"},{"k":"p","t":"Välistreppide uuendamisel peavad astmed olema mittelibiseva pinnaga (minimaalselt R11). Uute või rekonstrueeritavate välistreppide korral, kui astmeid on rohkem kui 3, paigaldatakse käsipuud mõlemale küljele. Trepiastmed peavad olema kontrastsed võrreldes ümbritseva põranda ja/või maapinnaga. Tagada astmete laius minimaalselt kas 300 mm (varikatuse all) või 400 mm (katmata) ning maksimaalne kõrgus kas 160 mm (varikatuse all) või 130 mm (katmata) olukorras, kus hoone kinnistu piir või hoone ruumikuju seda võimaldavad."},{"k":"table","id":"t7","num":8,"cap":"Tabel 8. Planeeritavad tööd","kind":"work","rows":[{"id":"t7r1","label":"Välistreppide lammutamine ja uute rajamine","main":{"opts":["EI – jääb olemasolev olukord","Olemasolevad katta pesubetooniga","Rajada uued betoontrepid (harjatud pind)","Rajada uued betoontrepid (katta pesubetooniga)"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Uute välistreppide rajamisel eraldada trepp hoone soklist/vundamendist soojustusplaadiga."},{"id":"t7r2","label":"Sillutisriba eemaldamine ja uue rajamine (betoon, kivi)","main":{"opts":["EI – sillutisriba ei uuendata","Uus betoonist sillutisriba (harjatud pind)","Uus betoonist sillutisriba (sile pind)","Uus sillutiskivist sillutisriba äärekiviga","Uus sillutiskivist sillutisriba äärekivita (serv piirata betooniga)"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r3","label":"Sademevee ärajuhtimine","main":{"opts":["EI – jääb olemasolev olukord","Paigaldatakse betoonist rennid (min. 3 meetrit). Rennid sängitada seguga ja vuugid tihendada.","Rekonstrueeritakse olemasolev sadeveekanalisatsioon","Rajatakse uus sadeveekanalisatsioon"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r4","label":"Varikatuste eemaldamine ja uute rajamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r5","label":"Tuulekodade eemaldamine ja uute rajamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r6","label":"Käsipuud olemasolevatele välistreppidele (roostevaba)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r7","label":"Kaldteed välistreppidele","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Kaldtee rajatakse, kui kinnistu piir ja maapinnareljeef seda võimaldavad. Kaldtee kalle on maksimaalselt 10%, soovituslikult 6%."},{"id":"t7r8","label":"Liftide rekonstrueerimine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[{"lab":"Ulatus","opts":["Kabiinide vahetus","Kogu lift sh mootor","Kogu lift ja lisapeatus 0-korrusel"],"def":""}],"note":[],"subsWhen":"^JAH"},{"id":"t7r9","label":"Uute liftide rajamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[{"lab":"Liftide arv","opts":["1","2","3","4","Üle 4"],"def":""},{"lab":"Peatused","opts":["Kõikidel korrustel","Kõikidel korrustel ja keldris"],"def":""}],"note":[],"subsWhen":"^JAH"},{"id":"t7r10","label":"Prügimaja ehitus või renoveerimine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r11","label":"Rattaparkla ehitamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r12","label":"Parkla uuendamine või uue parkla rajamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t7r13","label":"Haljastus ja väliruum (kõnniteed, vertikaalplaneerimine)","main":{"opts":["EI – taastatakse ainult tööde käigus kahjustatud osa","Uus väliruumi lahendus"],"def":""},"fixed":null,"subs":[],"note":[],"ph":"Uue lahenduse korral kirjelda soovitud elemendid (nt muru, põõsad, kõnniteed, pingid).","hint":"Uue lahenduse korral kirjelda soovitud elemendid (nt muru, põõsad, kõnniteed, pingid).","ask":true},{"id":"t7r14","label":"Asendiplaani ulatus","main":{"opts":["Ainult hoone vahetu ümbrus (sillutisriba, trepid, kaldteed, sademevesi)","Kogu kinnistu (sh parkimine, prügimaja, rattaparkla, haljastus)","Kogu kinnistu koos maastikuarhitekti lahendusega"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"2.3","t":"Vundament, sokkel ja kelder"},{"k":"p","t":"Tööde käigus rikutud katendid tuleb taastada."},{"k":"table","id":"t8","num":9,"cap":"Tabel 9. Planeeritavad tööd","kind":"work","rows":[{"id":"t8r1","label":"Sokli soojustamine (krohvitav soojustussüsteem SILS, tuulutatav süsteem)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r2","label":"Sokli viimistlus (fassaadiplaat, krohv, muu)","main":{"opts":["Fassaadiplaat","Krohv","Muu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r3","label":"Vundamendi maa-aluse osa soojustamine","main":{"opts":["EI – vundamenti ei soojustata","Soojustatakse minimaalselt 300 mm maa-alust osa","Soojustatakse taldmikuni"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r4","label":"Keldri lae soojustamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r5","label":"Keldri põranda uuendamine (uus põrand, olemasoleva tolmuvabaks muutmine)","main":{"opts":["EI – jääb olemasolev olukord","Olemasoleva tolmuvabaks muutmine","Uus betoonpõrand","Uus betoonpõrand drenaažiga (vajadusel rajada pumplad)","Osaliselt uus betoonpõrand","Osaliselt uus betoonpõrand drenaažiga (vajadusel rajada pumplad)"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r6","label":"Keldri sisemine hüdroisolatsioon","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r7","label":"Tehnoruumide remont","main":{"opts":["Jääb olemasolev olukord","Seinad ja laed puhastada ja värvida","Rajada uus betoonpõrand","Rajada uus betoonpõrand, seinad ja laed puhastada ning värvida"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Soojussõlme olemasolul rajada soojussõlme ruumile põrandakalded ja trapp, vajadusel lisada pumpla."},{"id":"t8r8","label":"Olemasolevate keldriboksidega seotud tööd","main":{"opts":["Jäävad olemasolevad boksid","Uued puitseintega boksid","Uued metallist võrkseintega boksid"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t8r9","label":"Abiruumide (majahoidja-, hoiuruumid) remont","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"ph":"Kirjelda ruumid, pindala ja soovitud tööd.","hint":"Kirjelda ruumid, pindala ja soovitud tööd.","ask":true},{"id":"t8r10","label":"Keldri kohandamine varjumiskohaks","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Lahendus Päästeameti varjumiskohtade soovituste järgi."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"2.4","t":"Välisseinad"},{"k":"p","t":"Välisseinad soojustatakse tehases eeltoodetud elementidega. Välisseina elementide kandekonstruktsioon, soojustus ja põhimahus elemendi välisviimistlus peab olema teostatud tehases. 2/3 fassaadi pinnast peab olema tehases lõplikult viimistletud. Välisseina element peab olema vähemalt korterelamu ühe korruse kõrgune ja aknad peavad olema paigaldatud välisseina elementi tehases. Ehitusplatsil teostatakse peamiselt paigaldamistöid. Välisseina elementide paigalduseks ei ole lubatud paigaldada tellinguid. Välisseina elementidesse paigaldatakse tehases uued aknad. Varem vahetatud aknad demonteeritakse. Kui Tellija soovib need anda korteriomanikele, märgitakse see tabelis „Eelnevalt teostatud rekonstrueerimistööd“."},{"k":"p","t":"Hoonepiirded lisasoojustatakse nii, et oleks välditud külmasillad (fRsi≥0,8; aken-välissein liitumisel fRsi≥0,7) ja et piirete soojuskaod tagaks toetusmeetme tehniliste tingimuste ja eesmärgiks seatud energiatõhususarvu saavutamise. Piirdetarindite tihendamisega tagatakse õhulekkearvu q50\u003c2,5 m3/(h·m2) saavutamine."},{"k":"table","id":"t9","num":10,"cap":"Tabel 10. Tehases valmistatud elemendid","kind":"kv","rows":[{"id":"t9r1","label":"Fassaadi põhimaterjal ja toon","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true},{"id":"t9r5","label":"Planeeritav fassaadi lahendus (osakaal fassaadi pinnast, %)","main":null,"fixed":null,"subs":[],"note":[],"input":true,"ph":"Kirjelda soovitud välisilmet (nt erinevad materjalid korruste või trepikodade kaupa) või viita näidispildile lisades. Toetuse tingimuste järgi peab vähemalt 2/3 fassaadi pinnast olema tehases lõplikult viimistletud.","fields":[{"lab":"Tehases eeltoodetud ja lõplikult viimistletud element, %","type":"text"},{"lab":"Krohv, %","type":"text"},{"lab":"Puitlaudis, %","type":"text"},{"lab":"Fassaadiplaat, %","type":"text"},{"lab":"Fassaadikivi või klinker, %","type":"text"},{"lab":"Muu, %","type":"text"}]},{"id":"t9r2","label":"Akende suuruste valik","main":{"opts":["Aknad horisontaalselt ja vertikaalselt ühel joonel ilma olemasolevate palede lõikamiseta (akende mõõdud võivad väheneda)","Aknad horisontaalselt ja vertikaalselt ühel joonel, olemasolevaid palesid lõigatakse suuremaks (akende mõõdud ei või väheneda rohkem, kui 3 cm)","Akende horisontaalsed ja vertikaalsed joondumised võivad erineda, olemasolevaid aknapalesid ei lõigata. Kasutatakse ära maksimaalselt olemasolevaid avasid"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t9r3","label":"Fassaadivalgustuse lahendus","main":null,"fixed":null,"subs":[],"note":[],"kuReq":true,"input":true,"ph":"Nt ainult välisuste juurde valgustid, lisada fassaadivalgustus, muu.","hint":"Nt ainult välisuste juurde valgustid, lisada fassaadivalgustus, muu."},{"id":"t9r4","label":"Välisilme (fassaadi) lahenduse variantide arv","main":{"opts":["1","2","3"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Mitu erinevat fassaadi välisilme varianti arhitekt koostab, et Tellija saaks nende seast ühe valida. Iga lisavariant suurendab projekteerimise mahtu.","input":true}],"lisa":true,"kuLabel":"Väärtus"},{"k":"h2","n":"2.5","t":"Toonid ja viimistlus"},{"k":"p","t":"Toonide ja viimistluste tabel sisaldab Tellija soove ja nägemust. Arhitektil on lubatud koostöös Tellija ja kohaliku omavalitsusega värvitoone ja viimistluslahendusi muuta."},{"k":"p","t":"Kui tabelit ei ole täidetud, siis pakub arhitekt omapoolsed lahendused välja, mis kooskõlastatakse Tellijaga."},{"k":"p","t":"Lõplikud toonid kooskõlastada tellijaga näidiste alusel. Akende ja uste toonid valitakse peatükis „Avatäited“."},{"k":"table","id":"t10","num":11,"cap":"Tabel 11. Orienteeruvad toonid ja/või viimistlus","kind":"kv","rows":[{"id":"t10r1","label":"Sokkel","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t10r2","label":"Fassaad","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t10r3","label":"Räästakast ja/või parapett","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t10r4","label":"Katusekate (varikatused)","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t10r5","label":"Katteplekid (aknaplekid, elementide vahelised plekid, räästaplekid, sokliplekid)","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t10r6","label":"Vihmaveerennid ja torud","main":null,"fixed":null,"subs":[],"note":[],"input":true},{"id":"t10r7","label":"Rõdupiirete ja -klaaside ja/või lodžade klaaside toonid (läbipaistev, pronks, suitsuhall, muu)","main":null,"fixed":null,"subs":[],"note":[],"input":true}],"lisa":true,"kuLabel":"Toon / viimistlus"},{"k":"h2","n":"2.6","t":"Rõdud ja lodžad"},{"k":"p","t":"Uute rõdude mõõdud ja lahendus määratakse tabelis „Planeeritavad tööd (rõdud ja lodžad)“. Rõdu sügavus on kasutatav sügavus, mõõdetuna uue välisseina välispinnast rõdupiirde sisepinnani."},{"k":"table","id":"t11","num":12,"cap":"Tabel 12. Planeeritavad tööd (rõdud ja lodžad)","kind":"work","rows":[{"id":"t11r1","label":"Uute rõdude rajamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[{"lab":"Rõdu kasutatav sügavus","opts":["1,2 m","1,5 m","1,8 m"],"def":""},{"lab":"Rõdu pikkus","opts":["Rõduukse ja akna ulatuses","Kogu toa laiuses"],"def":""},{"lab":"Kandev lahendus","opts":["Eraldi postidel ja vundamendil","Kinnitatud hoone külge (konsoolne)","Pakkuja valik"],"def":""},{"lab":"Rõdud ka 1. korrusele","opts":["JAH","EI"],"def":""}],"note":[],"subsWhen":"^JAH","ph":"Märgi, millistele korteritele või fassaadidele rõdud rajatakse (nt kõik korterid, ainult hoovipoolne fassaad).","hint":"Märgi, millistele korteritele või fassaadidele rõdud rajatakse (nt kõik korterid, ainult hoovipoolne fassaad).","ask":true},{"id":"t11r2","label":"Olemasolevate rõdude rekonstrueerimine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Rekonstrueeritakse rõduplaadid ja rõdupiirded."},{"id":"t11r3","label":"Rõdupiirete vahetamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t11r4","label":"Rõdude klaasimine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Rõdude klaasimine lükandklaasidega."},{"id":"t11r5","label":"Lodžade kinni ehitamine soojustatud piirdega","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t11r6","label":"Lodžade soojustamine ilma kinni ehitamata","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Soojustatakse köetavate ruumide välisseinad ja külmasildade mõju vähendamiseks hoone välisseinaga liituvad lodžapiirded."},{"id":"t11r7","label":"Lodžade klaasimine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Lodžade klaasimine lükandklaasidega."},{"id":"t11r8","label":"Lodžade piirete vahetus","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Olemasoleva välispiirde vahetus."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"2.7","t":"Katus"},{"k":"p","t":"Katuselt eemaldatakse mittevajalikud seadmed ja kommunikatsioonisüsteemid. Ventilatsioonišahtide lammutamine või säilitamine on lahendatud ventilatsiooni osas ning küttekorstnate oma soojusvarustuse ja kütte osas."},{"k":"p","t":"Kui katus soojustatakse eeltoodetud elementidega, peavad elemendid vähemalt kandekonstruktsiooni ja soojustuskihi osas olema tehases koostatud. Katusekatte paigalduse võib teha ehitusobjektil."},{"k":"table","id":"t12","num":13,"cap":"Tabel 13. Planeeritavad tööd (katus)","kind":"work","rows":[{"id":"t12r1","label":"Olemasolev katusekate (bituumenrullmaterjal, plekk, eterniit, muu)","main":{"opts":["Bituumenrullmaterjal","PVC","Plekk","Eterniit","Kivi","Muu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r2","label":"Projekteeritav katusekate (bituumenrullmaterjal, plekk, eterniit, pakkuja valik)","main":{"opts":["Bituumenrullmaterjal","PVC","Plekk","Eterniit","Kivi","Muu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r3","label":"Katusekonstruktsioonid","main":{"opts":["Säilitatakse ja korrastatakse","Vahetatakse osaliselt (märgi maht)","Vahetatakse uue vastu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r4","label":"Sadeveesüsteemid","main":{"opts":["Säilitatakse ja korrastatakse","Vahetatakse osaliselt (märgi maht)","Vahetatakse uue vastu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r5","label":"Katuse- või pööninguluugid","main":{"opts":["Säilitatakse ja korrastatakse","Vahetatakse osaliselt (märgi maht)","Vahetatakse uute vastu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r6","label":"Pääsuteed katusele või pööningule","main":{"opts":["Säilitatakse ja korrastatakse","Vahetatakse osaliselt (märgi maht)","Vahetatakse uute vastu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r7","label":"Katus soojustatakse tehases eeltoodetud elementidega","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t12r8","label":"Katusel olevad sideoperaatorite antennid ja seadmed","main":{"opts":["Puuduvad","Jäävad, ümbertõstmine operaatori kulul","Jäävad, ümbertõstmine Töövõtja kulul","Eemaldatakse"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"2.8","t":"Avatäited"},{"k":"table","id":"t13","num":14,"cap":"Tabel 14. Planeeritavad tööd (avatäited)","kind":"work","rows":[{"id":"t13r1","label":"Aknaraami materjal (PVC, puit, puit-alumiinium)","main":{"opts":["PVC","Puit","Puit-alumiinium","Muu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t13r2","label":"Aknaraami toon (valge, mõni muu toon)","main":{"opts":["Valge","Muu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t13r3","label":"Akende alusprofiil","main":{"opts":["Plastikust alusprofiil (tavaline)","Termoprofiil (suure tihedusega EPS-materjal)","Pakkuja valik"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t13r4","label":"Päikesekaitse klaasid","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Suvise kõrge ruumitemperatuuri vähendamiseks paigaldatakse lõuna ja lääne orientatsiooniga akendele päikesekaitse klaasid. Klaaspakettide päikeseläbivustegurit (g) ei ole soovitatav valida alla 0,4, et oleks tagatud piisav loomulik valguse juurdepääs."},{"id":"t13r5","label":"Korteriakende avatavus (kõik aknad kald- ja pöördavatavad, vähemalt 50% akna pinnast avatav)","main":{"opts":["kõik aknad kald- ja pöördavatavad","vähemalt 50% akna pinnast kald- ja pöördavatav"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t13r6","label":"Trepikoja ja keldri akende avatavus","main":{"opts":["Kõik aknad avatavad","Osa aknaid avatavad (vastavalt normidele)","Projekteerija lahendus vastavalt normidele"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Vastavalt kehtivatele normidele. Lahendada suitsuärastus."},{"id":"t13r7","label":"Elementidest välja jäävate akende vahetamine (rõdu/lodžade aknad ja uksed)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t13r8","label":"Elementidest välja jäävad aknad paigaldatakse soojustuse tasapinda","main":null,"fixed":"JAH (kohustuslik)","subs":[],"note":[]},{"id":"t13r9","label":"Elementidest välja jäävate aknaavade ja rõduuste lõikamine (võimaldamaks avatäidete välja tõstmisel paigaldada olemasolevate avatäidetega sama suured aknad ja uksed)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Olenemata valikust, peavad rõdu ja lodža uste valgusava laius olema tagatud minimaalselt 700 mm (vajadusel lõigata paled laiemaks)."},{"id":"t13r10","label":"Trepikoja välisuste vahetamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t13r11","label":"Korteriuste vahetamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Paigaldatavad uksed vastavad heliisolatsiooniindeksi Rw 38dB ja tuletõkkeklassi EI30 ning suitsutiheduse s200 nõuetele."},{"id":"t13r12","label":"Keldri, tehnoruumide jms uste vahetamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Tuletõkke tsoonidele tuletõkkeuste paigaldamine. Kõikide üldkasutatavate ruumide uste vahetus."},{"id":"t13r13","label":"Üldkasutatavate ruumide lukkude sarjastamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Kaasa arvatud pööninguluukide lukud."},{"id":"t13r14","label":"Korterite välisuste lukkude sarjastamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Korteri ukse võtmega peab olema ka avatavad üldkasutatavate ruumide lukud seal kus antud elanikul on õigus minna (vastava trepikoja keldrisse pääs jms). Lukud vastavalt standardile EVS-EN 1303, klass 1."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"2.9","t":"Siseviimistlus"},{"k":"p","t":"Korterites ja trepikodades teostatakse torustike läbiviikude ja aknapalede viimistlus ning uute aknalaudade paigaldus. Šahtide avamisel šahtid suletakse ja viimistletakse."},{"k":"table","id":"t14","num":15,"cap":"Tabel 15. Planeeritavad tööd (siseviimistlus)","kind":"work","rows":[{"id":"t14r1","label":"Aknalaudade materjal (PVC, MDF, puit)","main":{"opts":["PVC","MDF","Puit","Pakkuja valik"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Aknalaudade alused tühimikud täita betooni, müürisegu vms, mille peale liimida aknalauad (plastik kiiludest „tornide“ kasutamine ei ole lubatud)."},{"id":"t14r2","label":"Vannitubade viimistlus","main":{"opts":["EI – vannitubade viimistlust ei taastata","Taastatakse hüdroisolatsiooni kihini (kaasaarvatud)","Taastatakse koos plaatimisega"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Šahtide avamisel taastatav osa."},{"id":"t14r10","label":"Korterite ripplaed ja kastid ventilatsioonitorustike varjamiseks","main":{"opts":["EI – torustikud jäävad avatuks või paiknevad väljaspool kortereid","Torustikud kaetakse kipsplaatkastidega","Ripplagi torustike piirkonnas (nt esik, koridor, köök)"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Ripplaed ja kastid pahteldatakse ja värvitakse. Hooldusluugid jäetakse puhastus- ja reguleerimissõlmede juurde.","hint":"Märgi, millistes ruumides neid lubatakse ja milline on ruumi minimaalne kõrgus pärast ripplae paigaldamist.","ask":true},{"id":"t14r3","label":"Trepikodade siseviimistlus (seinad, põrand, lagi)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Seinte ja lagede pahteldamine ja värvimine kulumiskindla pestava värviga."},{"id":"t14r4","label":"Trepikodadesse uued käsipuud","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Valiku „EI“ puhul olemasolevad käsipuud korrastatakse (puhastatakse, lihvitakse, värvitakse)."},{"id":"t14r5","label":"Treppide viimistlus","main":{"opts":["EI – treppe ei viimistleta","Treppide ja mademete katmine EPO massiga","Trepid katta EPO-ga ja mademed plaatida","Trepimarsid ja trepimademed plaatida","Trepimademed plaatida","Trepimarsid plaatida","Muu"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Ainult mademete plaatimise korral eelnevalt eemaldada vanad plaadid, et uued plaadid jääksid samasse tasapinda."},{"id":"t14r6","label":"Lodžade siseviimistlus (seinad, põrand, lagi)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Seinte ja lagede pahteldamine ja värvimine, põranda veekindla kattega katmine."},{"id":"t14r7","label":"Keldri siseviimistlus (seinad, põrand, lagi)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Lisaks keldri lagedes ja seintes vajalike avade ja pragude sulgemine tuleohutuse nõuete tagamiseks."},{"id":"t14r8","label":"Keldri aknapalede viimistlus","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Aknapaled krohvida või katta niiskuskindla plaatmaterjaliga."},{"id":"t14r9","label":"Uued postkastid ja teadetetahvlid","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"2.10","t":"Hoone püsivus"},{"k":"p","t":"Tagada tuleb rekonstrueeritava hoone mehaaniline vastupidavus ja stabiilsus. Töövõtja peab arvestama hoone konstruktsioonide püsimise tagamiseks vajalike töödega, mis tulenevad ehitusobjekti tegelikust olukorrast ja seisundist ning mille vajalikkus on visuaalsel vaatlusel tuvastatav või ehitise auditis välja toodud. Näiteks välisseinad, rõdude ja lodžade tarindid, varikatused, vajalik parapeti kõrgus jms."},{"k":"h1","n":"3","t":"Tehnosüsteemid"},{"k":"p","t":"Teostatavad tehnosüsteemide läbiviigud tuleb tihendada vastavalt tuleohutuse nõuetele."},{"k":"p","t":"Tehnosüsteemide torustike, kanalite ja seadmete isoleerimine projekteeritakse ja tehakse vastavalt standardile EVS 860 „Tehniliste paigaldiste termiline isoleerimine“. Isolatsioon peab olema läbiviikudes katkematu. Tuletõkke läbiviikudes kasutatakse mittepõlevat isolatsiooni."},{"k":"h2","n":"3.1","t":"Soojusvarustus ja küte"},{"k":"p","t":"Küttetorustikud isoleeritakse, välja arvatud köetavates ruumides asuvad küttepüstikud ja küttekehade ühendustorud. Mitteköetavates ruumides (kelder, pööning) isoleeritakse ka armatuur, välja arvatud pumbad."},{"k":"table","id":"t15","num":16,"cap":"Tabel 16. Planeeritavad tööd (soojusvarustus ja küte)","kind":"work","rows":[{"id":"t15r1","label":"Projekteeritav soojusvarustuse liik","main":{"opts":["Kaugküte","Gaasikatel","Pelletikatel","Ahjud","Maasoojuspump","Õhk-vesi soojuspump","Muu"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t15r2","label":"Soojussõlm","main":{"opts":["Rajatakse uus soojussõlm","Asendatakse olemasolev soojussõlm uuega","Jääb olemasolev","Osaliselt rekonstrueeritakse (liidetakse ventilatsioonisüsteemi soojusvarustus või soojustagastus)"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t15r3","label":"Küttesüsteem","main":{"opts":["Rajatakse uus kahetoru küttesüsteem","Seadistatakse olemasolev (küttesüsteem on eelnevalt rekonstrueeritud)","Jääb olemasolev, varasemalt vahetatud"],"def":""},"fixed":null,"subs":[{"lab":"Küttekehad","opts":["Radiaatorid","Põrandaküte","Radiaatorid ja põrandaküte","Ahjud","Muu"],"def":""}],"note":[],"subsWhen":"."},{"id":"t15r10","label":"Olemasoleva küttesüsteemi tasakaalustamine pärast rekonstrueerimist","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Varem rekonstrueeritud küttesüsteem tasakaalustatakse uuesti, sest pärast soojustamist ruumide soojuskadu väheneb. Uue küttesüsteemi rajamisel kuulub tasakaalustamine selle ehituse juurde."},{"id":"t15r4","label":"Keldri küttelahendus","main":{"opts":["Eraldi kütteseadmeid ei lisata","Lisatakse radiaatorid"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t15r11","label":"Torustike isolatsiooni mehaaniline kaitse keldris, trepikodades ja tehnoruumides","main":{"opts":["EI","PVC-kate","Plekk-kate","Pakkuja valik"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Isolatsioon kaitstakse kuni 2 m kõrguseni põrandast. Kehtib kõigi tehnosüsteemide (küte, vesi, kanalisatsioon) torustike kohta ruumides, kus isolatsioon võib kahjustada saada."},{"id":"t15r5","label":"Vannitoa siugtorud","main":{"opts":["Asendatakse uutega või paigaldatakse uued","Eemaldatakse","Säilitatakse","Puuduvad ja ei paigaldata"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t15r6","label":"Individuaalsete kulumõõtjate paigaldus","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t15r9","label":"Küttekorstnad (ahiküte, gaasiküte)","main":{"opts":["Puuduvad","Lammutatakse, kütteseadmed jäävad kasutusest välja","Säilitatakse ja korrastatakse, kütteseadmed jäävad kasutusse"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Lammutatavad korstnad lammutatakse pööningu või katuse tasapinnast ja suletakse. Säilitatavate korstnate puhul lahendatakse korstna läbiviik soojustusest, tuleohutus ja korstnapühkija kontroll. Gaasikütte korral tuleb toetuse tingimuste järgi eemaldada korstnalõõriga ühendatud ruumiõhust sõltuvad gaasiseadmed."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"3.2","t":"Ventilatsioon"},{"k":"p","t":"Ventilatsioonisüsteemi õhuvooluhulgad peavad olema tagatud ööpäevaringselt. Ventilatsiooniprojektis lahendatakse õhu liikumine korterisiseselt (sh. siirdõhu liikumine). Köögikubude toimimine lahendatakse vastavalt tabelis „Planeeritavad tööd (ventilatsioon)“ toodud valikule."},{"k":"p","t":"Näha ette õhuvahetus ka trepikodades, keldrites ja tehnoruumides. Tuleb lahendada evakuatsiooniteede suitsuärastus."},{"k":"p","t":"Kasutusele jäävad ventilatsioonikanalid puhastatakse. Kasutusele jäävate ventilatsioonišahtide osas peab projekt sisaldama tehnilise seisukorra hinnangut (lõõride uuring vms)."},{"k":"p","t":"Mitteköetavates ruumides, katusel ja fassaadielementides paiknevad ventilatsioonikanalid soojustatakse. Välisõhu- ja väljapuhkekanalid soojustatakse köetavates ruumides aurutõkkega isolatsiooniga kondensaadi vältimiseks. Katusel olevad kanalid kaetakse tsingitud plekiga."},{"k":"table","id":"t16","num":17,"cap":"Tabel 17. Planeeritavad tööd (ventilatsioon)","kind":"work","rows":[{"id":"t16r1","label":"Projekteeritav ventilatsioon","main":{"opts":["Soojustagastusega tsentraalne ventilatsiooniagregaat","Soojustagastusega korteripõhised ventilatsiooniagregaadid","Väljatõmbe soojuspump värskeõhuradiaatoritega","Soojustagastuseta väljatõmbeventilatsioon (tsentraalne)","soojustagastuseta väljatõmbeventilatsioon (korteripõhine)"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t16r2","label":"Köögikubude lahendus","main":{"opts":["Olemasolevatele köögikubudele tagatakse heitõhu juhtimine väliskeskkonda","Paigaldatakse söefiltriga kubud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Korterites, kus puudub köögikubu, rajatakse vähemalt valmidus koos tuletõkestusega."},{"id":"t16r3","label":"Keldri ventilatsioon","main":{"opts":["Eraldiseisev, lahendatakse värskeõhuklappidega","Liidetakse tsentraalse süsteemiga"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t16r5","label":"Trepikodade ventilatsioon","main":{"opts":["Loomulik ventilatsioon (avatavad aknad, värskeõhuklapid)","Eraldi mehaaniline ventilatsioon","Liidetakse tsentraalse süsteemiga"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t16r4","label":"Ventilatsioonišahtid katusel","main":{"opts":["Kasutusest välja jäävad lammutatakse, kasutusele jäävad korrastatakse","Kõik lammutatakse","Kõik säilitatakse ja korrastatakse"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Šahtid lammutatakse pööningu või katuse tasapinnast ja suletakse. Kasutusele jäävad šahtid ehitatakse ümber vastavalt projekteeritavale ventilatsioonilahendusele."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"3.3","t":"Jahutus"},{"k":"p","t":"Rekonstrueerimise toetusega on toetatav tsentraalse jahutussüsteemi paigaldus või ventilatsiooni sissepuhkeõhu jahutamine. Ühe korteri põhiseid õhk-õhk soojuspumbal põhinevaid jahutusseadmeid ei ole toetusega lubatud paigaldada vältimaks hoone arhitektuurse välisilme kahjustamist ja müraprobleeme."},{"k":"p","t":"Jahutustorustikud isoleeritakse kogu ulatuses aurutõkkega kondensaadiisolatsiooniga (nt suletud pooridega vahtkumm). Jahutatud õhku juhtivad ventilatsioonikanalid isoleeritakse kondensaadi vältimiseks. Välitingimustes paiknevate torustike isolatsioon kaitstakse UV-kiirguse ja mehaaniliste kahjustuste eest."},{"k":"table","id":"t17","num":18,"cap":"Tabel 18. Planeeritavad tööd (jahutus)","kind":"work","rows":[{"id":"t17r1","label":"Projekteeritav jahutussüsteem","main":{"opts":["Ei projekteerita","Rajatakse valmidus, torustik sahtidesse","Ventilatsiooni sissepuhkeõhu jahutus","Paigaldatakse eraldiseisev jahutussüsteem"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"3.4","t":"Veevarustus- ja kanalisatsioon"},{"k":"p","t":"Sadeveesüsteem rekonstrueeritakse vastavalt tabelites „Planeeritavad tööd“ tehtud valikutele. Sadevesi juhitakse hoonest eemale."},{"k":"p","t":"Projekti mahus lahendatakse kütte- ja ventilatsiooniseadmete vee- ja kanalisatsiooniühendused (nt täitevesi, kondensaadi ja seadmete äravool)."},{"k":"p","t":"Külmaveetorustikud isoleeritakse aurutõkkega kondensaadiisolatsiooniga. Sooja vee ja tsirkulatsioonitorustikud isoleeritakse soojusisolatsiooniga. Hoonesisesed sadeveetorud isoleeritakse kogu pikkuses kondensaadi ja müra vältimiseks."},{"k":"table","id":"t18","num":19,"cap":"Tabel 19. Planeeritavad tööd (veevarustus ja kanalisatsioon)","kind":"work","rows":[{"id":"t18r1","label":"Uuendatakse veemõõdusõlm","main":{"opts":["JAH","EI","Säilib olemasolev, varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t18r2","label":"Külmaveetorustik vahetatakse (püstikud, magistraalid)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Kuni korteri veearvestini."},{"id":"t18r3","label":"Soojaveetorustik vahetatakse (püstikud, magistraalid)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Koos tsirkulatsioonitorustikuga. Kuni korteri veearvestini."},{"id":"t18r4","label":"Rajatakse uus tsentraalne sooja vee süsteem","main":{"opts":["JAH","EI","Osaliselt"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Koos tsirkulatsioonitorustikuga."},{"id":"t18r5","label":"Korterite veemõõtjad vahetatakse (uued arvestid kaugloetavad)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Kaugloetav süsteem peab võimaldama ilma hoonet läbi käimata mõõte lugeda (automaatselt, ilma inimese sekkumiseta, andmete kogumine ühtsesse andmebaasi)."},{"id":"t18r6","label":"Olmevee kanalisatsioonitorustik vahetatakse (püstikud, magistraalid, kuni väliste kaevudeni)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t18r10","label":"Kanalisatsioonitorude müraisolatsioon","main":{"opts":["EI","Isoleeritakse püstikud","Isoleeritakse püstikud ja korterite all kulgevad torud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Müra vähendamiseks isoleeritakse torud mineraalvillaga või kasutatakse madala müratasemega torusid."},{"id":"t18r7","label":"Sademevee kanalisatsioonitorustik vahetatakse (kuni väliste kaevudeni)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Sademevee kanalisatsioonitorustik eraldiseisev (mitte juhtida drenaažitorustikku)."},{"id":"t18r8","label":"Drenaaž (rajatakse uus või vahetatakse välja olemasolev drenaažitorustik koos kaevudega)","main":{"opts":["JAH","EI","Osaliselt"],"def":""},"fixed":null,"subs":[],"note":[],"ph":"Valiku „Osaliselt“ korral märgi drenaaži ulatus (nt hoone küljed või pikkus meetrites).","hint":"Valiku „Osaliselt“ korral märgi drenaaži ulatus (nt hoone küljed või pikkus meetrites).","ask":true,"askWhen":"^Osaliselt"},{"id":"t18r9","label":"Kinnistusisene vee- ja kanalisatsioonitorustik (vee- ja kanalisatsioonitorustiku lahendus kuni liitumispunktini)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Vahetada välja kinnistusisesed vee ja kanalisatsioonitrassid kuni esimeste kaevudeni."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"3.5","t":"Gaasivarustus","cond":"gas"},{"k":"p","t":"Peatükk täidetakse, kui korterites on gaasiseadmeid (vt tabel „Rekonstrueeritav hoone“). Gaasipaigaldise lahendus peab arvestama uue ventilatsioonisüsteemiga: gaasipliidiga köökides tuleb tagada köögikubu toimimine ja piisav õhuvahetus.","cond":"gas"},{"k":"p","t":"Kui gaasivarustus suletakse, tuleb lahendada korterite elektritoide elektripliitide jaoks (sh peakaitsme suurus).","cond":"gas"},{"k":"table","id":"t19","num":20,"cap":"Tabel 20. Planeeritavad tööd (gaasivarustus)","kind":"work","rows":[{"id":"t19r1","label":"Gaasivarustuse lahendus","main":{"opts":["Gaasivarustus säilib, torustikku ei muudeta","Gaasitorustik vahetatakse (liitumispunktist korterite mõõturiteni)","Gaasivarustus suletakse, korteritesse elektripliidid"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Gaasitorustiku vahetuse ja sulgemise korral kooskõlastada lahendus gaasivõrgu valdajaga."},{"id":"t19r2","label":"Elektripliitide soetamine (gaasi sulgemisel)","main":{"opts":["Töövõtja (sisaldub pakkumuses)","Korteriomanik","Ei kohaldu"],"def":""},"fixed":null,"subs":[],"note":[],"ph":"Kui pliite soetab Töövõtja, märgi siia pliitide arv ja tüüp.","hint":"Kui pliite soetab Töövõtja, märgi siia pliitide arv ja tüüp.","ask":true,"askWhen":"^Töövõtja"},{"id":"t19r3","label":"Gaasipaigaldise audit","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Audit tehakse enne projekteerimist ja selle tulemused arvestatakse projektis."},{"id":"t19r4","label":"Vingugaasiandurid gaasipliidiga korteritesse","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"cond":"gas","kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"3.6","t":"Elektripaigaldis"},{"k":"p","t":"Uued paigaldatavad tehnosüsteemid varustatakse elektriga. Tuleb lahendada trepikodade avariivalgustus."},{"k":"p","t":"Kui projekteeritud tehnosüsteemid vajavad juhtimiseks eraldi automaatikalahendust, siis projekteeritakse ka tehnosüsteemide juhtimissüsteemid."},{"k":"p","t":"Kaugküttega korterelamus tuleb rajada soojussõlme välisele elektritoitele ümberlülitamise võimalus."},{"k":"p","t":"Fassaadivalgustuse valik on peatükis „Välisseinad“."},{"k":"table","id":"t20","num":21,"cap":"Tabel 21. Planeeritavad tööd (elektripaigaldis)","kind":"work","rows":[{"id":"t20r1","label":"Peakaitsme suurus","main":{"opts":["Jääb olemasolev","Selgub projekteerimisel","16 A","20 A","25 A","32 A","40 A","50 A","63 A","80 A","100 A","125 A","160 A","180 A","200 A","225 A","250 A","280 A","315 A"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r2","label":"Peakilp vahetatakse","main":{"opts":["JAH","Renoveeritakse olemasolev","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r3","label":"Jaotuskilbid vahetatakse","main":{"opts":["JAH","Renoveeritakse olemasolevad","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r4","label":"Magistraalliinid vahetatakse","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r5","label":"Maanduspaigaldis vahetatakse","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r6","label":"Korterite elektriarvestid vahetatakse (uued arvestid kaugloetavad)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r7","label":"Üldkasutatavate pindade valgustus vahetatakse (juhtimine liikumisanduritega)","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r8","label":"Paigaldatakse evakuatsioonivalgustus","main":{"opts":["JAH","EI","Osaliselt"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Lahendada vastavalt siseministri määruse „Ehitisele esitatavad tuleohutusnõuded“ §-le 31 (evakuatsioonivalgustus)."},{"id":"t20r9","label":"Välisvalgustus vahetatakse","main":{"opts":["JAH","EI","Osaliselt","Varasemalt vahetatud"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Fassaadi- ja sissepääsuvalgustuse lahendus valitakse peatükis „Välisseinad“ (tabel „Tehases valmistatud elemendid“). Siin märgitakse ainult olemasolevate välisvalgustite vahetus."},{"id":"t20r10","label":"Rõdudele/lodžadele paigaldatakse pistikupesad","main":{"opts":["JAH","EI","Osaliselt"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Paigaldatakse välitingimustesse sobivad pistikupesad."},{"id":"t20r11","label":"Hooneautomaatika süsteem tehnosüsteemide töö jälgimiseks ja juhtimiseks","main":{"opts":["JAH","EI","Osaliselt"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Kogu hoone tehnosüsteemide automaatika siduda ühtsesse kaugjälgitavasse ja kaughallatavasse kesksesse automaatikasüsteemi (koos visualiseerimisega). Hooneautomaatika juhtimine peab olema võimaldatud reaalajas jälgitava ekraaniliidese abil. Süsteem peab võimaldama reguleerida ja kontrollida minimaalselt hoone kütte- ja ventilatsiooniolekuid ning häireid."},{"id":"t20r12","label":"Fonoluku süsteem","main":{"opts":["Puudub","Jääb olemasolev","Uus süsteem: ainult sõrmistik","Uus süsteem: ainult sõrmistik (gsm toega)","Uus süsteem: sõrmistik koos kiipidega","Uus süsteem: sõrmistik koos kiipidega (gsm toega)","Uus süsteem: sõrmistik koos kiipidega ja korterites telefonidega","Uus süsteem: sõrmistik koos kiipidega ja korterites telefonidega (gsm toega)","Uus süsteem: videofono","Uus süsteem: videofono (gsm toega)","Uus süsteem: videofono koos korterites monitoridega","Uus süsteem: videofono koos korterites monitoridega (gsm toega)"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r14","label":"Videovalve","main":{"opts":["Puudub","Säilitatakse olemasolev","Rajatakse kaablite valmidus","Paigaldatakse uus süsteem"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t20r15","label":"Elektri liitumiskilbi teisaldamine","main":{"opts":["EI – jääb oma kohale","Teisaldatakse, projekt on olemas","Teisaldatakse, projekteerib Töövõtja"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Liitumiskilbi teisaldamine kooskõlastatakse võrguettevõtjaga."},{"id":"t20r13","label":"Elektriautode laadimistaristu rajamine","main":{"opts":["EI","Rajatakse laadimispunktide valmidus","Paigaldatakse laadimispunktid"],"def":""},"fixed":null,"subs":[],"note":[]}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h2","n":"3.7","t":"Taastuvenergia"},{"k":"p","t":"Kui lähteülesandes ei ole päikesepaneelide süsteemi võimsust täpsustatud, siis arvestatakse päikesepaneelide süsteemi nimivõimsuseks 15 kW (nn mikrotootja)."},{"k":"table","id":"t21","num":22,"cap":"Tabel 22. Planeeritavad tööd (taastuvenergia)","kind":"work","rows":[{"id":"t21r1","label":"Päikesepaneelide paigaldus (elektri tootmiseks)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[{"lab":"Liitumise (inverteri) võimsus võrgulepingu järgi","opts":["15 kW","20 kW","25 kW","30 kW","40 kW","50 kW","80 kW","100 kW","Üle 100 kW","Paneele ei lisata","Muu"],"def":""},{"lab":"Päikesepaneelide võimsus","opts":["10 kW","15 kW","20 kW","30 kW","40 kW","50 kW","60 kW","70 kW","80 kW","90 kW","100 kW","Üle 100 kW","Paneele ei lisata","Muu"],"def":""}],"note":[],"kuDef":"(võrku müügi piirang vastavalt Tellija võrgulepingule) Projekteerija kontrollib arvutusega katuse kandevõimet päikesepaneelide, kinnituste, lume- ja tuulekoormuse arvestusega ning hoone elektriliitumise sobivust tootmisseadme ühendamiseks."},{"id":"t21r2","label":"Lisanõuded inverterile/tele","main":{"opts":["Lisanõuded puuduvad","Akupanga lisamise võimekusega","Akupanga lisamise ja generaatorist akude laadimise võimekusega"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t21r3","label":"Päikesekollektorite paigaldus (soojuse tootmiseks)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[]},{"id":"t21r4","label":"Üleminek ühisostule (voolumõõtjate vahetus)","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Korterid viiakse Tellija ühise elektrilepingu ja arvestuse alla, et päikeseelektrit saaks korterites kasutada. Üleminek on soovituslik, kui hoonele lisatakse päikeseelektrijaam."},{"id":"t21r5","label":"Akupanga lisamine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[{"lab":"Akude mahtuvus","opts":["10 kWh","15 kWh","20 kWh","30 kWh","40 kWh","50 kWh","60 kWh","70 kWh","80 kWh","90 kWh","100 kWh","Üle 100 kWh","Muu"],"def":""},{"lab":"Börsijälgimise ja -juhtimisega","opts":["JAH","EI"],"def":""},{"lab":"Sagedusturu liitumise valmidusega","opts":["JAH","EI"],"def":""}],"note":[],"ph":"Akupanga mahtuvuse valimisel lähtu hoone elektritarbimisest ja päikesepaneelide võimsusest. Kui eesmärk on päikeseenergia omatarbimise suurendamine, on aku mahtuvus tavaliselt 1–2 tundi paneelide nimivõimsusest (nt 30 kW paneelide korral 30–60 kWh).","hint":"Akupanga mahtuvuse valimisel lähtu hoone elektritarbimisest ja päikesepaneelide võimsusest. Kui eesmärk on päikeseenergia omatarbimise suurendamine, on aku mahtuvus tavaliselt 1–2 tundi paneelide nimivõimsusest (nt 30 kW paneelide korral 30–60 kWh)."}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"h1","n":"4","t":"Töövõtja tegevused ja kohustused ehitustöödel"},{"k":"h2","n":"4.1","t":"Rekonstrueerimistöödega kaasnevad tööd ja tegevused"},{"k":"table","id":"t22","num":23,"cap":"Tabel 23. Kaasnevad tööd ja tegevused","kind":"work","rows":[{"id":"t22r1","label":"Kasutusloa hankimine","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Töövõtja kohustuseks on kasutusloa hankimine ja sellega seotud kulude ja lõivude tasumine."},{"id":"t22r2","label":"Viimistlusmaterjalide tagavarakoguste üleandmine Tellijale","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[{"lab":"Tagavara kogus","opts":["1% paigaldatud kogusest","2% paigaldatud kogusest","5% paigaldatud kogusest"],"def":""}],"note":[],"kuDef":"Töövõtja peab viimistlusmaterjalide tagavarad Tellijale andma. Tagavarakoguse all mõistetakse neid tooteid, mis võivad aja möödudes tootmisest maha minna (näiteks viimistlusplaadid) ning mida saab Tellija kasutada paranduste tegemiseks.","subsWhen":"^JAH"},{"id":"t22r3","label":"Termograafia","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Juhul, kui aastaaeg ei võimalda efektiivset uuringu teostamist hoone üleandmise ajaks, teostatakse uuring esimesel võimalusel ning uuringu tulemusena ilmnenud vaegtööd parandatakse garantiiperioodil. Termografeerimine tuleb teostada vastavalt standardile EVS-EN 13187."},{"id":"t22r4","label":"Õhulekke test","main":{"opts":["JAH","EI"],"def":""},"fixed":null,"subs":[],"note":[],"kuDef":"Hoone piirete õhupidavus tuleb määrata ventilaatoriga survestamise meetodil vastavalt standardile EVS-EN ISO 9972 (ala- ja ülerõhu olukorras) vähemalt kolmes korteris. Koos õhulekke testiga tuleb teostada ka piirdetarindite liitekohtade termograafia."},{"id":"t22r9","label":"Keldri ja pööningu koristamine enne töid","main":{"opts":["EI – Tellija koristab ruumid ise enne tööde algust","Töövõtja koristab keldri","Töövõtja koristab pööningu","Töövõtja koristab keldri ja pööningu"],"def":""},"fixed":null,"note":[],"subs":[{"lab":"Umbkaudne prahi maht","opts":["Väike – üksikud esemed, mahub kaubikusse (kuni 5 m³)","Keskmine – umbes üks konteiner (5–15 m³)","Suur – mitu konteinerit (üle 15 m³)"],"def":""},{"lab":"Ohtlikud jäätmed (värvid, õlid, eterniit jms)","opts":["Ei ole teada","Puuduvad","Esinevad"],"def":""}],"subsWhen":"^Töövõtja","kuDef":"Tellija teavitab elanikke ette, et isiklikud esemed tuleb enne tähtaega ära viia. Kui ohtlike jäätmete olemasolu ei ole teada, arvestab pakkuja ainult tavaprahiga.","hint":"Kirjelda lühidalt, mis seal on (nt vana mööbel, ehitusjäätmed, puitprügi), ja lisa fotod lisade tabelisse.","ask":true,"askWhen":"^Töövõtja"}],"lisa":true,"kuLabel":"KÜ soovid ja täpsustused","nonote":true},{"k":"table","id":"t23","cap":"Tabel 24. Kaasnevad tööd ja tegevused","kind":"static","cols":["Töö","Kirjeldus"],"rows":[{"label":"Vastutus ehitusplatsil ja vara säilimine","text":["Vastutus kogu ehitusplatsil toimuva tegevuse ja ohutuse üle lasub Töövõtjal. Ehitusplatsi valve kindlustab Töövõtja ja vastutab ehitusplatsil vara (sh olemasolevad hooned, rajatised ja taristu) säilimise eest ning tagab ohutuse kuni objekti lõpliku üleandmiseni Tellijale."],"sub":false},{"label":"Õigusaktidest tulenevate kohustuste täitmine","text":["Ehituse tehnilise dokumentatsiooni pidamine.","Ehitusloa vormistamine ning kooskõlastused Päästeameti, kohaliku omavalitsuse ja võrguvaldajatega."],"sub":false},{"label":"Infoviitade ja teabetahvli paigaldamine","text":["Töövõtja ülesandeks on infoviitade ja ehitusaegse teabetahvli tootmine ja paigaldamine."],"sub":false},{"label":"Soojakute ja töömaa kontori paigaldamine","text":["Töömaa kontori koosseisu peab kuuluma objekti koosolekute pidamiseks vastavalt sisustatud ruum, mis on varustatud koosolekulauaga ja toolidega.","Töövõtja kohustuseks on töölistele ajutiste olmeruumide (soojakud, käimlad jm) paigaldamine."],"sub":false},{"label":"Objekti valve korraldamine","text":["Töövõtja peab tõkestama kõrvaliste isikute juurdepääsu tööde tsoonidesse (nt tõsteseadmete tööala, elementide paigaldusala, materjalide ladustamise alad). Elanike ohutu juurdepääs hoonesse ja korteritesse peab olema tagatud kogu ehituse ajal."],"sub":false},{"label":"Objekti igapäevane koristamine ja lõplik koristus","text":["Töömaal tolmu leviku tõkestamine selle kokkukogumise teel (rakendama meetmed ehitustolmu leviku tõkestamiseks)","Objekti lõppkoristus. Ehitusjärgne koristus, tagamaks ehitustolmu täieliku kõrvaldamise ka varjatud kohtadest nagu ventilatsiooni torud, kaabliredelid, kütteradiaatorid, elektrikilpide sisemus jne.","Materjalid ja seadmed peavad olema tolmukaitsega juba tarnimisel ja ladustamisel töömaale.","Töövõtja vastutab lõppkoristusega seoses kõigi oma alltöövõtjate tarnitud seadmete välispindade puhastamise ning seadmega koos olevate trappide ja KVVKJ seadmete (nt. haisulukk) sisemise puhastamise eest. Koristamise käigus kahjustatud pindade eest kannab vastutust Töövõtja."],"sub":false},{"label":"Ajutiste ehitiste ja kommunikatsioonide rajamine","text":["Ehitusprotsessiks vajalike ajutiste teede ja platside ehitamine","Ehitusplatsi piirete paigaldamine ja vajalike ohutusrajatiste püstitamine","Ehitusaegsete elektritrasside, elektrikilpide ja teiste ehitustööde teostamiseks vajalike (sh ka ajutiste) kommunikatsioonide (sh ajutine küte) rajamine ning sellega seotud kulude katmine sh. ajutiste kommunikatsioonide liitumistasud, vajadusel piisava elektrivõimsuse puudumisel mobiilsete generaatorite paigaldamine ja sellega seotud kulud jne."],"sub":false},{"label":"Ehitusobjekti (platsi) hooldamine ja kommunaalkulude katmine","text":["Töömaa hooldamine ja haldamine ja sellega seotud kulude katmine, sh prahi ja lume koristus, prügivedu, jäätmekäitlus, käimlate tühjendamine jms.","Ehitusaegsete kommunaalkulude katmine (sealhulgas elekter, vesi, kanalisatsioon, soojus jne.). Ehitusaegne tarbimine mõõdetakse eraldi arvestiga; arvesti paigaldab Töövõtja.","Haljastuse ja heakorra taastamine ehituse käigus kahjustunud mahus. Samuti ehitustööde käigus kahjustunud haljastuse taastamine väljaspool kinnistut. Krundi ja naaberalade olukord fikseeritakse enne tööde algust fotodega."],"sub":false},{"label":"Tänavate sulgemine","text":["Töövõtja peab oma pakkumuses arvestama võimalike tänavate ja kõnniteede sulgemise kuludega ning tagama vastavad ohutuse abinõud (sh. vajalike ohutusrajatiste püstitamine) ning jalakäijate ja liiklusvahendite turvalisuse."],"sub":false},{"label":"Tehnosüsteemide (seadmete) käsitlemise instruktsioonid","text":["Eestikeelsed kasutusjuhendid antakse Tellijale ühes eksemplaris paberikandjal ja ühes eksemplaris elektroonselt.","Korraldatakse kasutamise ja hoolduse väljaõpe Tellija määratud isikutele."],"sub":false},{"label":"Katsetused, mõõdistused","text":["Tehnosüsteemide mürataseme kontrollmõõtmised (minimaalselt mõõdetakse soojussõlmele kõige lähemal asuva korteri ja ventilatsiooniseadmele kõige lähemal asuva korteri tehnosüsteemide müratase).","Küttesüsteemi mõõdistamine ja tasakaalustamine (uue küttesüsteemi korral kohustuslik; olemasoleva küttesüsteemi korral vastavalt tabelis „Planeeritavad tööd (soojusvarustus ja küte)“ tehtud valikule).","Ventilatsioonisüsteemi mõõdistamine ja tasakaalustamine.","Kontrollmõõtmist peab teostama vastav ettevõte, kusjuures kontrollmõõtmist ei või teostada ehitustööde teostaja või Töövõtja ise."],"sub":false},{"label":"Hoone kasutamine ehituse ajal","text":["Hoone on ehituse ajal kasutuses. Tööde korraldamisel tuleb tagada elanike ohutus, piirata tolmu levikut korteritesse ja üldruumidesse ning teavitada elanikke ette töödest, mis mõjutavad vee-, sooja- või elektrivarustust."],"sub":false}]},{"k":"h2","n":"4.2","t":"Muud tingimused, mida tuleb pakkumuse tegemisel ja tööde teostamisel arvestada"},{"k":"p","t":"Punkti 4.2 alla ei lisata uusi töid. Tellija soovitud tööd on märgitud tööde tabelitesse või tabelite lisamärkustesse, et pakkujad saaksid nende hinna arvestada."},{"k":"li","t":"Pakkumuses tuleb arvestada töödega, mis ei ole lähteülesandes eraldi nimetatud, kuid on tehniliselt vajalikud lähteülesandes valitud tööde nõuetekohaseks teostamiseks (nt ühendused, läbiviigud, kinnitused, kaeved, töömaa ettevalmistamine, tööde käigus kahjustatud pindade taastamine, tööde käigus tekkivate jäätmete utiliseerimine). See ei laiene töödele, mida lähteülesandes ei ole valitud või mille valik on „EI“."},{"k":"li","t":"Pakkumuses tuleb arvestada õigusaktidest, standarditest ja ametkondade (nt kohalik omavalitsus või Päästeamet) nõuetest tulenevate töödega, mis puudutavad lähteülesandes valitud töid ja olid pakkumuse esitamise ajal teada või mõistlikult ettenähtavad."},{"k":"li","t":"Pakkumuses tuleb arvestada ka nende olemasolevate konstruktsioonide ja tehnosüsteemide puuduste kõrvaldamisega, mis on seotud lähteülesandes valitud tööde teostamisega ja on mõistlikult tuvastatavad objekti visuaalsel vaatlusel või lähteülesande alusmaterjalidest (tabelid „Olemasolevad projektid“ ja „Ehitusuuringud“)."},{"k":"li","t":"Juhul, kui hanke tingimustes seatud või muu tööde teostamiseks nõutava tegevusloa või registreeringu kehtivus lõpeb lepingu täitmise ajal peab Töövõtja pikendama nimetatud tegevusluba või registreeringut kuni lepingu täitmise tähtpäevani."},{"k":"h1","n":"5","t":"Lisad"},{"k":"p","t":"Lähteülesandele lisatavad failid märgitakse tabelisse „Lähteülesande lisad“."},{"k":"table","id":"t26","num":25,"cap":"Tabel 25. Lähteülesande lisad","kind":"kv","lisa":false,"kuLabel":"Väärtus","rows":[{"id":"t26r1","label":"Fotod","main":null,"fixed":null,"subs":[],"note":[],"input":true,"ph":"Lisa fotod hoonest ja olulistest osadest (fassaadid, kelder, pööning, trepikoda, soojussõlm, peakilp jms). Kirjuta siia faili nimi või link, nt LISA-1_Fotod.zip."},{"id":"t26r2","label":"Olemasolevad joonised ja projektid","main":null,"fixed":null,"subs":[],"note":[],"input":true,"ph":"Faili nimi või link, nt LISA-1_Fotod.zip või veebilink"},{"id":"t26r3","label":"Uuringud, auditid ja ekspertiisid","main":null,"fixed":null,"subs":[],"note":[],"input":true,"ph":"Faili nimi või link, nt LISA-1_Fotod.zip või veebilink"},{"id":"t26r4","label":"Muud lisad","main":null,"fixed":null,"subs":[],"note":[],"input":true,"ph":"Faili nimi või link, nt LISA-1_Fotod.zip või veebilink"}]},{"k":"rules","rules":[[["t4","Veetorustike vahetus","^Eemaldatakse",0],["t18","Külmaveetorustik","^Varasemalt vahetatud"],"Tabelis „Eelnevalt teostatud rekonstrueerimistööd“ on veetorustikud märgitud uuesti tegemiseks, siin aga „Varasemalt vahetatud“. Vali üks."],[["t4","Veetorustike vahetus","^Säilitatakse$",0],["t18","Külmaveetorustik","^JAH$"],"Tabelis „Eelnevalt teostatud rekonstrueerimistööd“ on veetorustikud märgitud säilitamiseks, siin aga vahetamiseks. Vali üks."],[["t4","Kanalisatsioonitorustike vahetus","^Eemaldatakse",0],["t18","Olmevee kanalisatsioonitorustik","^Varasemalt vahetatud"],"Tabelis „Eelnevalt teostatud rekonstrueerimistööd“ on kanalisatsioon märgitud uuesti tegemiseks, siin aga „Varasemalt vahetatud“. Vali üks."],[["t4","Kanalisatsioonitorustike vahetus","^Säilitatakse$",0],["t18","Olmevee kanalisatsioonitorustik","^JAH$"],"Tabelis „Eelnevalt teostatud rekonstrueerimistööd“ on kanalisatsioon märgitud säilitamiseks, siin aga vahetamiseks. Vali üks."],[["t4","Küttesüsteemi rekonstrueerimine","^Eemaldatakse",0],["t15","Küttesüsteem","varasemalt vahetatud|eelnevalt rekonstrueeritud"],"Tabelis „Eelnevalt teostatud rekonstrueerimistööd“ on küttesüsteem märgitud uuesti tegemiseks, siin aga olemasoleva säilitamiseks. Vali üks."],[["t15","Küttesüsteem","kahetoru"],["t15","Küttesüsteem","^Ahjud$",0],"Uue kahetoru küttesüsteemi korral ei saa küttekehadeks olla ahjud. Vali radiaatorid või põrandaküte või muuda küttesüsteemi valikut."],[["t4","Elektrisüsteemi uuendamine","^Eemaldatakse",0],["t20","Magistraalliinid vahetatakse","^Varasemalt vahetatud"],"Tabelis „Eelnevalt teostatud rekonstrueerimistööd“ on elektrisüsteem märgitud uuesti tegemiseks, siin aga „Varasemalt vahetatud“. Vali üks."],[["t3","Geodeetiline alusplaan","^JAH"],["t3b","Geodeetiline alusplaan","^JAH"],"Geodeetiline alusplaan on märgitud nii olemasolevaks kui ka hanke käigus tehtavaks. Vali üks."]]},{"k":"obsku","list":["Mitu erinevat fassaadi välisilme varianti arhitekt koostab, et korteriühistu saaks nende seast ühe valida. Iga lisavariant suurendab projekteerimise mahtu.","Korteri ukse võtmega peab olema ka avatavad üldkasutatavate ruumide lukud seal kus antud elanikul on õigus minna (vastava trepikoja keldrisse pääs jms). Lukud vastavalt standardile EN1303:2005: klass 1.","Lahendada vastavalt määrus 17 §31 Evakuatsioonivalgustus.","(võrku müügi piirang vastavalt korteriühistu võrgulepingule) Projekteerija kontrollib arvutusega katuse kandevõimet päikesepaneelide, kinnituste, lume- ja tuulekoormuse arvestusega ning hoone elektriliitumise sobivust tootmisseadme ühendamiseks.","Üleminek on soovituslik juhul kui hoonele lisatakse päikeseelektrijaam.","Töövõtja peab viimistlusmaterjalide tagavarad Tellijale andma. Tagavarakoguse all mõistetakse neid tooteid, mis võivad aja möödudes tootmisest maha minna (näiteks viimistlusplaadid) ning mida saab Tellija kasutada paranduste tegemiseks. Koguseliselt arvestatakse selleks mõni ruutmeeter.","Lifti kabiinide väljavahetamine / Kogu lifti sh mootorite väljavahetamine / lisapeatuse teostamine 0 korrusele","Alusplaan peab olema kuni 2 aastat vana. Lisatud alusplaani faili nimi kirjuta peatüki 5 lisade tabelisse.","Uue lahenduse korral kirjelda soovitud elemendid (nt muru, põõsad, kõnniteed, pingid).","Kirjelda ruumid, pindala ja soovitud tööd.","Ainult välisuste juurde valgustid, lisada fassaadivalgustus, muu.","Märgi, millistele korteritele või fassaadidele rõdud rajatakse (nt kõik korterid, ainult hoovipoolne fassaad).","Ripplaed ja kastid pahteldatakse ja värvitakse. Märgi, millistes ruumides neid lubatakse ja milline on ruumi minimaalne kõrgus pärast ripplae paigaldamist. Hooldusluugid jäetakse puhastus- ja reguleerimissõlmede juurde.","Valiku „Osaliselt“ korral märgi drenaaži ulatus (nt hoone küljed või pikkus meetrites).","Kui pliite soetab Töövõtja, märgi KÜ veergu pliitide arv ja tüüp.","Akupanga mahtuvuse valimisel lähtu hoone elektritarbimisest ja päikesepaneelide võimsusest. Kui eesmärk on päikeseenergia omatarbimise suurendamine, on aku mahtuvus tavaliselt 1–2 tundi paneelide nimivõimsusest (nt 30 kW paneelide korral 30–60 kWh).","Kirjelda lühidalt, mis seal on (nt vana mööbel, ehitusjäätmed, puitprügi), ja lisa fotod lisade tabelisse. Ühistu teavitab elanikke ette, et isiklikud esemed tuleb enne tähtaega ära viia. Kui ohtlike jäätmete olemasolu ei ole teada, arvestab pakkuja ainult tavaprahiga."]}]</script>
+<script>
+// ===== Vormi tuum: olek, kontroll, dokumendimudel, DOCX/CSV/JSON (puhtad funktsioonid) =====
+const LU = (function () {
+  const NEG = /^(EI\b|EI –|Ei |ei ole|Puudub|puudub|Jääb olemasolev|Jäävad olemasolevad|Ei projekteerita|Eraldi kütteseadmeid ei lisata|Lisanõuded puuduvad|Paneele ei lisata|Gaasivarustus säilib|Ei kohaldu|Korteriomanik)/;
+  const DEFER = /(Otsustatakse|Võimalusel säilitatakse|kus vaja|Valitakse|koostöös projekteerijaga)/;
+  const OTHER = /^Muu$/;
+  const ALWAYS = /(olenemata valikust|Valiku „EI“ puhul)/i;
+
+  function tables(form) { return form.filter(b => b.k === 'table'); }
+  function formRows(form) {
+    const out = [];
+    for (const t of tables(form)) if (t.kind !== 'static') for (const r of t.rows) if (!r.grp) out.push({ t, r });
+    return out;
+  }
+  const OFFICIAL_URL = 'https://tehaseline-rek.github.io/lahteulesanne/';
+  function emptyState() { return { values: {}, lisa: {}, meta: {} }; }
+  function val(st, id) { return (st.values[id] && st.values[id].v) || ''; }
+  function subv(st, id, i) { return (st.values[id] && st.values[id].s && st.values[id].s[i]) || ''; }
+  function ku(st, id) { return (st.values[id] && st.values[id].ku) || ''; }
+  function fval(st, id, i) { return ((st.values[id] && st.values[id].f) || [])[i] || ''; }
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function chosen(st, r) {
+    if (r.fixed) return r.fixed;
+    if (!r.main) return '';
+    return val(st, r.id) || r.main.def || '';
+  }
+  function isNeg(v) { return NEG.test(v || ''); }
+  function gasActive(form, st) {
+    const r = findRow(form, 't2', 'Gaasiseadmed');
+    const v = r ? chosen(st, r) : '';
+    return !!v && !/^ei ole/i.test(v);
+  }
+  function gasDecided(form, st) {
+    const r = findRow(form, 't2', 'Gaasiseadmed');
+    return !!(r && chosen(st, r));
+  }
+  function visible(form, st, block) {
+    if (block.cond === 'gas') return gasActive(form, st);
+    return true;
+  }
+  function findRow(form, tid, prefix) {
+    const t = form.find(b => b.k === 'table' && b.id === tid);
+    if (!t) return null;
+    return t.rows.find(r => (r.label || '').startsWith(prefix)) || null;
+  }
+  function subsActive(st, r) {
+    if (r.subsWhen) return r.subs.length > 0 && new RegExp(r.subsWhen).test(chosen(st, r));
+    return r.subs.length > 0 && (!r.main || (chosen(st, r) && !isNeg(chosen(st, r))));
+  }
+  function noteApplies(st, r) {
+    const v = chosen(st, r);
+    if (!r.note.length) return false;
+    if (r.note.some(n => ALWAYS.test(n))) return true;
+    return !v || !isNeg(v);
+  }
+
+  // ---- kontroll ----
+  const RULES = [
+    { a: ['t11', 'Uute rõdude rajamine', /^JAH$/], b: ['t11', 'Olemasolevate rõdude rekonstrueerimine', /^JAH$/],
+      msg: 'Rõdude puhul on valitud nii „uued rõdud“ kui ka „olemasolevate rekonstrueerimine“. Vali üks või kirjuta KÜ veergu, millised rõdud lammutatakse ja millised säilivad.' },
+    { a: ['t11', 'Uute rõdude rajamine', /^JAH$/], b: ['t11', 'Rõdupiirete vahetamine', /^JAH$/],
+      msg: 'Uutel rõdudel on uued piirded. Rõdupiirete vahetus käib olemasolevate rõdude kohta. Täpsusta KÜ veerus.' },
+    { a: ['t8', 'Vundamendi maa-aluse osa', /sadeveekanalisatsioon/], b: ['t18', 'Sademevee kanalisatsioonitorustik', /^EI/],
+      msg: 'Vundamendi juures on valitud sadeveekanalisatsiooni rajamine, aga VK tabelis on sademevee kanalisatsioon „EI“.' },
+    { a: ['t7', 'Sademevee ärajuhtimine', /Rajatakse uus sadeveekanalisatsioon/], b: ['t18', 'Sademevee kanalisatsioonitorustik', /^EI/],
+      msg: 'Hoonevälistes töödes rajatakse uus sadeveekanalisatsioon, aga VK tabelis on sademevee kanalisatsioon „EI“.' },
+    { a: ['t8', 'Vundamendi maa-aluse osa', /drenaaž/], b: ['t18', 'Drenaaž', /^EI/],
+      msg: 'Vundamendi juures on valitud drenaaži rajamine, aga VK tabelis on drenaaž „EI“.' },
+    { a: ['t21', 'Päikesepaneelide paigaldus', /^EI/], b: ['t21', 'Akupanga lisamine', /^JAH/],
+      msg: 'Akupank on valitud ilma päikeseelektrijaamata. Kontrolli, kas see on nii mõeldud, ja kirjuta põhjus KÜ veergu.' },
+  ];
+
+  function check(form, st) {
+    // Kohustuslikke välju ei ole: kontrollitakse ainult puuduvaid täpsustusi, vastuolusid ja e-posti kuju.
+    const issues = [];   // {id, type:'basis'|'conflict'|'note', msg}
+    let total = 0, done = 0;
+    for (const t of tables(form)) {
+      if (t.kind === 'static' || !visible(form, st, t)) continue;
+      for (const r of t.rows) {
+        if (!(r.main || r.input || r.subs.length || r.fields)) continue;
+        total++;
+        const v = chosen(st, r);
+        const txt0 = ku(st, r.id).trim();
+        const txt = (r.kuDef && txt0 === r.kuDef.trim()) ? '' : txt0;   // eeltäidetud põhja tekst ei loe täidetuks
+        const filled = (r.main && val(st, r.id)) || txt || r.subs.some((s, i) => subv(st, r.id, i)) || (r.fields && r.fields.some((f, i) => fval(st, r.id, i).trim()));
+        if (filled || (r.main && r.main.def)) done++;
+        if (r.fields) r.fields.forEach((f, i) => {
+          const fv = fval(st, r.id, i).trim();
+          if (fv && f.type === 'email' && !EMAIL.test(fv)) issues.push({ id: r.id, type: 'note', msg: 'E-posti aadress ei ole korrektne' });
+        });
+        if (v && DEFER.test(v) && !txt) issues.push({ id: r.id, type: 'basis', msg: 'Kirjuta, millise lahendusega pakkuja peab hinna arvutamisel arvestama, nt „arvestada kõigi siugtorude vahetusega“' });
+        if (v && OTHER.test(v) && !txt) issues.push({ id: r.id, type: 'basis', msg: 'Valik „Muu“: kirjuta, mida täpselt' });
+        if (r.ask && v && !isNeg(v) && (!r.askWhen || new RegExp(r.askWhen).test(v)) && !txt) issues.push({ id: r.id, type: 'basis', msg: r.hint });
+        if (v && /märgi maht/.test(v) && !txt) issues.push({ id: r.id, type: 'basis', msg: 'Kirjuta vahetatav maht (m², tk või %)' });
+        if (t.id === 't13' && /^Korteriuste vahetamine/.test(r.label) && /^EI/.test(v) && !txt)
+          issues.push({ id: r.id, type: 'basis', msg: 'Uksi ei vahetata: kirjuta, kes vastutab olemasolevate uste tuleohutuse eest' });
+      }
+    }
+    const extra = [];
+    for (const blk of form) if (blk.k === 'rules') for (const [a, bb, msg] of blk.rules)
+      extra.push({ a: [a[0], a[1], new RegExp(a[2]), a[3]], b: [bb[0], bb[1], new RegExp(bb[2]), bb[3]], msg });
+    const pick = (row, spec) => spec[3] == null ? chosen(st, row) : subv(st, row.id, spec[3]);
+    for (const rule of RULES.concat(extra)) {
+      const ra = findRow(form, rule.a[0], rule.a[1]), rb = findRow(form, rule.b[0], rule.b[1]);
+      if (!ra || !rb) continue;
+      if (rule.a[2].test(pick(ra, rule.a)) && rule.b[2].test(pick(rb, rule.b)))
+        issues.push({ id: rb.id, other: ra.id, type: 'conflict', msg: rule.msg });
+    }
+    return { issues, total, done };
+  }
+
+  // ---- dokumendimudel (ühine DOCX-ile ja eelvaatele) ----
+  function line(text, o) { return Object.assign({ text: String(text) }, o || {}); }
+  function docModel(form, st, opts) {
+    const meta = (opts && opts.date) || '';
+    const out = [];
+    const addr = (() => { const r = findRow(form, 't1', 'Aadress'); return r ? ku(st, r.id).trim() : ''; })();
+    for (const b of form) {
+      if (b.k === 'title') {
+        out.push({ t: 'title', text: b.t });
+        out.push({ t: 'meta', text: (addr ? addr + ' · ' : '') + 'Koostatud ' + meta + ' ametliku lähteülesande vormiga (põhi v2.0): ' + OFFICIAL_URL });
+        continue;
+      }
+      if (b.intro) continue;
+      if (b.cond === 'gas' && !gasActive(form, st)) {
+        if (b.k === 'h2') { out.push({ t: 'h2', text: b.n + ' ' + b.t }); out.push({ t: 'p', text: gasDecided(form, st) ? 'Korterites ei ole gaasiseadmeid, peatükk ei kohaldu.' : 'Tabelis „Rekonstrueeritav hoone“ ei ole märgitud, kas korterites on gaasiseadmeid.' }); }
+        continue;
+      }
+      if (b.k === 'h1' || b.k === 'h2') { out.push({ t: b.k, text: b.n + ' ' + b.t }); continue; }
+      if (b.k === 'p' || b.k === 'li') { out.push({ t: b.k, text: b.t }); continue; }
+      if (b.k !== 'table') continue;
+      if (b.cap) out.push({ t: 'cap', text: b.cap });
+      if (b.kind === 'static') {
+        const rows = [];
+        if (b.cols && b.cols[0]) rows.push({ kind: 'hdr', cells: b.cols.map(c => ({ lines: [line(c, { bold: true })] })) });
+        for (const r of b.rows) {
+          if (r.sub) rows.push({ kind: 'sub', cells: [{ lines: [line(r.label, { bold: true })], span: 2 }] });
+          else rows.push({ kind: 'row', cells: [{ lines: [line(r.label)] }, { lines: r.text.map(x => line(x)) }] });
+        }
+        out.push({ t: 'table', widths: [4500, 4500], rows });
+        continue;
+      }
+      const kv = b.kind === 'kv';
+      const rows = [];
+      const nn = !kv && b.nonote;
+      const widths = kv ? [3400, 5600] : nn ? [2300, 1900, 4800] : [2300, 1900, 2700, 2100];
+      if (!kv) rows.push({ kind: 'hdr', cells: (nn ? ['Töö', 'Valik', b.kuLabel] : ['Töö', 'Valik', 'Nõue / selgitus', b.kuLabel]).map(c => ({ lines: [line(c, { bold: true })] })) });
+      for (const r of b.rows) {
+        if (r.grp) { rows.push({ kind: 'sub', cells: [{ lines: [line(r.label, { bold: true })].concat((r.text || []).map(x => line(x))), span: kv ? 2 : (b.nonote ? 3 : 4) }] }); continue; }
+        const v = chosen(st, r);
+        const vl = [];
+        if (r.main || r.fixed) vl.push(line(v || ''));
+        if (!kv && r.fields) r.fields.forEach((f, i) => { const fv = fval(st, r.id, i).trim(); if (fv) vl.push(line(f.lab + ': ' + fv)); });
+        if (r.subs.length && (subsActive(st, r) || !r.main)) r.subs.forEach((s, i) => {
+          const sv = subv(st, r.id, i);
+          if (sv) vl.push(line(s.lab + ': ' + sv));
+        });
+        const k = ku(st, r.id).trim();
+        if (kv) {
+          const cell = vl.slice();
+          if (r.fields) r.fields.forEach((f, i) => { const v = fval(st, r.id, i).trim(); cell.push(line(f.lab + ': ' + v)); });
+          const kit = !!r.kuDef && k === r.kuDef.trim();
+          if (r.input) cell.push(line(k, { it: kit }));
+          else if (k) cell.push(line(k, { it: kit }));
+          rows.push({ kind: 'row', cells: [{ lines: [line(r.label, { bold: true })] }, { lines: cell }] });
+        } else {
+          const nl = noteApplies(st, r) ? r.note.map(n => line(n)) : (r.note.length ? [line('Ei kohaldu valitud lahenduse korral.', { muted: true })] : []);
+          const kl = k ? k.split(/\n+/).map(x => line(x, { it: !!r.kuDef && k === r.kuDef.trim() })) : [];
+          if (nn) rows.push({ kind: 'row', cells: [{ lines: [line(r.label, { bold: true })].concat(r.note.map(n => line(n, { muted: true }))) }, { lines: vl }, { lines: kl }] });
+          else rows.push({ kind: 'row', cells: [{ lines: [line(r.label, { bold: true })] }, { lines: vl }, { lines: nl }, { lines: kl }] });
+        }
+      }
+      if (b.lisa) {
+        const lt = ((st.lisa || {})[b.id] || '').trim();
+        rows.push({ kind: 'row', cells: [{ lines: [line('Lisamärkused:', { bold: true })] }, { lines: lt ? lt.split(/\n+/).map(x => line(x)) : [], span: kv ? 1 : nn ? 2 : 3 }] });
+      }
+      out.push({ t: 'table', widths, rows });
+    }
+    return out;
+  }
+
+  // ---- DOCX ----
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function run(l) {
+    let pr = '';
+    if (l.bold) pr += '<w:b/>';
+    if (l.red) pr += '<w:color w:val="C00000"/>';
+    if (l.muted) pr += '<w:i/><w:color w:val="7F7F7F"/>';
+    if (l.it && !l.muted) pr += '<w:i/>';
+    return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + esc(l.text) + '</w:t></w:r>';
+  }
+  function p(style, runs, extra) {
+    return '<w:p><w:pPr>' + (style ? '<w:pStyle w:val="' + style + '"/>' : '') + (extra || '') + '</w:pPr>' + runs + '</w:p>';
+  }
+  function tbl(el) {
+    const W = el.widths, total = W.reduce((a, b) => a + b, 0);
+    let x = '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblBorders>' +
+      ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>').join('') +
+      '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
+      W.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>';
+    for (const r of el.rows) {
+      x += '<w:tr>' + (r.kind === 'hdr' ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>');
+      let pos = 0;
+      for (const c of r.cells) {
+        const span = c.span || 1;
+        const w = W.slice(pos, pos + span).reduce((a, b) => a + b, 0); pos += span;
+        const shade = r.kind === 'hdr' ? 'D9E2EC' : r.kind === 'sub' ? 'EEF2F6' : null;
+        x += '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '') +
+          (shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + shade + '"/>' : '') + '</w:tcPr>';
+        const lines = c.lines.length ? c.lines : [line('')];
+        x += lines.map(l => p('Tabel', run(l))).join('');
+        x += '</w:tc>';
+      }
+      x += '</w:tr>';
+    }
+    return x + '</w:tbl>' + p('', '');
+  }
+  function documentXml(model) {
+    let b = '';
+    for (const el of model) {
+      if (el.t === 'title') b += p('Title', run(line(el.text)));
+      else if (el.t === 'meta') b += p('Meta', run(line(el.text)));
+      else if (el.t === 'h1') b += p('Heading1', run(line(el.text)));
+      else if (el.t === 'h2') b += p('Heading2', run(line(el.text)));
+      else if (el.t === 'p') b += p('', run(line(el.text)));
+      else if (el.t === 'li') b += p('ListParagraph', run(line(el.text)), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>');
+      else if (el.t === 'cap') b += p('Caption', run(line(el.text)));
+      else if (el.t === 'table') b += tbl(el);
+    }
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + b +
+      '<w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  }
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="et-EE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="264" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="80"/><w:jc w:val="left"/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/><w:color w:val="1F3B57"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Meta"><w:name w:val="Meta"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="240"/><w:jc w:val="left"/></w:pPr><w:rPr><w:color w:val="595959"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:jc w:val="left"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="1F3B57"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:jc w:val="left"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/><w:color w:val="1F3B57"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="120" w:after="60"/><w:jc w:val="left"/></w:pPr><w:rPr><w:sz w:val="18"/><w:color w:val="404040"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Tabel"><w:name w:val="Tabel"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="20" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr><w:rPr><w:sz w:val="17"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="40"/><w:ind w:left="567" w:hanging="283"/></w:pPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:rPr><w:sz w:val="16"/><w:color w:val="7F7F7F"/></w:rPr></w:style>' +
+    '</w:styles>';
+  const NUMBERING = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+  function footerXml(text) {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:pStyle w:val="Footer"/><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs></w:pPr>' +
+      '<w:r><w:t xml:space="preserve">' + esc(text) + '</w:t></w:r><w:r><w:tab/></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>';
+  }
+  const CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+  const RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+  const DOCRELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
+  function coreXml(title) {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc(title) + '</dc:title><dc:language>et-EE</dc:language></cp:coreProperties>';
+  }
+  // ZIP (salvestatud, pakkimata)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true);
+      h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+      c.setUint32(42, offset, true);
+      central.push(new Uint8Array(c.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+    const all = parts.concat(central, [new Uint8Array(e.buffer)]);
+    const len = all.reduce((a, b) => a + b.length, 0);
+    const out = new Uint8Array(len); let o = 0;
+    for (const a of all) { out.set(a, o); o += a.length; }
+    return out;
+  }
+  function docx(form, st, opts) {
+    const model = docModel(form, st, opts);
+    return zip([
+      { name: '[Content_Types].xml', data: CT },
+      { name: '_rels/.rels', data: RELS },
+      { name: 'docProps/core.xml', data: coreXml('Projekteerimis-ehitustöövõtu lähteülesanne') },
+      { name: 'word/document.xml', data: documentXml(model) },
+      { name: 'word/_rels/document.xml.rels', data: DOCRELS },
+      { name: 'word/styles.xml', data: STYLES },
+      { name: 'word/numbering.xml', data: NUMBERING },
+      { name: 'word/footer1.xml', data: footerXml('Lähteülesanne · põhi v2.0 · ametlik vorm: ' + OFFICIAL_URL) },
+    ]);
+  }
+
+  // ---- CSV ja JSON ----
+  function csv(form, st) {
+    const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+    const lines = [['Tabel', 'Rea ID', 'Töö', 'Valik', 'Alamvalikud', 'Nõue kehtib', 'KÜ täpsustus / väärtus'].map(q).join(';')];
+    for (const { t, r } of formRows(form)) {
+      if (!visible(form, st, t)) continue;
+      const subs = r.subs.map((s, i) => s.lab + ': ' + subv(st, r.id, i)).filter(x => !/: $/.test(x)).join(' | ');
+      const fv = r.fields ? r.fields.map((f, i) => f.lab + ': ' + fval(st, r.id, i)).join(' | ') : '';
+      lines.push([t.cap, r.id, r.label, chosen(st, r), subs || fv, r.note.length ? (noteApplies(st, r) ? 'jah' : 'ei') : '', ku(st, r.id)].map(q).join(';'));
+    }
+    for (const t of tables(form)) if (t.lisa && (st.lisa || {})[t.id]) lines.push([t.cap, t.id + '-lisa', 'Lisamärkused', '', '', '', st.lisa[t.id]].map(q).join(';'));
+    return '﻿' + lines.join('\r\n');
+  }
+  function toJSON(st) {
+    return JSON.stringify({ vorm: 'lahteulesanne-tehaseline', pohi: '2.0', salvestatud: new Date().toISOString(), values: st.values, lisa: st.lisa || {} }, null, 1);
+  }
+  function fromJSON(text) {
+    const o = JSON.parse(text);
+    if (!o || o.vorm !== 'lahteulesanne-tehaseline' || typeof o.values !== 'object') throw new Error('See fail ei ole lähteülesande vormi salvestus.');
+    return { values: o.values || {}, lisa: o.lisa || {}, meta: {} };
+  }
+
+  return { emptyState, fval, chosen, val, subv, ku, isNeg, gasActive, visible, findRow, subsActive, noteApplies, check, docModel, docx, csv, toJSON, fromJSON, formRows, DEFER };
+})();
+
+
+</script>
+<script>
+(function () {
+  const FORM = JSON.parse(document.getElementById('form-data').textContent);
+  const KEY = 'lu-tehaseline-v2';
+  let st = LU.emptyState();
+  try { const s = localStorage.getItem(KEY); if (s) st = LU.fromJSON(s); } catch (e) { /* salvestus pole saadaval */ }
+  // vanad väärtused, mida valikutes enam pole, eemaldatakse (nt JAH/EI pärast valikute muutmist)
+  function dropStale() {
+    for (const b of FORM) if (b.k === 'table' && b.rows) for (const r of b.rows) {
+      const e = st.values[r.id]; if (!e) continue;
+      if (r.main && e.v && !r.main.opts.includes(e.v)) delete e.v;
+      if (e.s && r.subs) e.s = e.s.map((v, i) => (r.subs[i] && v && !r.subs[i].opts.includes(v)) ? '' : v);
+    }
+  }
+  dropStale();
+  // põhja selgitustekst eeltäidetakse KÜ täpsustuse lahtrisse (kui seda pole veel muudetud)
+  // põhjast eemaldatud eeltäidetud tekstid: eemalda need ka varem salvestatud täitmistest
+  const OBSOLETE_KU = [
+    'Kinnitusvahendid SFS või samaväärne.',
+    'Akupanga mahtuvuse valimisel lähtu hoone elektritarbimisest ja päikesepaneelide võimsusest. Kui eesmärk on päikeseenergia omatarbimise suurendamine, on aku mahtuvus tavaliselt 1–2 tundi paneelide nimivõimsusest (nt 30 kW paneelide korral 30–60 kWh). Projekteerija kontrollib valitud mahtuvuse sobivust.',
+    '(ühisostu korral soovituslikult kuni 18 korteriga hoonetes minimaalselt 5 kWh korteri kohta ja rohkemate korteri arvudega hoonetel min. 3 kWh korteri kohta)',
+    '(võrku müügi piirang vastavalt korteriühistu võrgulepingule) Projekteerija kontrollib arvutusega katuse kandevõimet päikesepaneelide, kinnituste, lume- ja tuulekoormuse arvestusega ning hoone elektriliitumise sobivust tootmisseadme ühendamiseks. Päikesepaneelide paigaldamisel viilkatusega hoonel vajadusel lisada lisasarikad päikesepaneelide alades.',
+    '(võrku müügi piirang vastavalt korteriühistu võrgulepingule) Teostada koormusarvutused. Päikesepaneelide paigaldamisel viilkatusega hoonel vajadusel lisada lisasarikad päikesepaneelide alades.',
+    'Kirjelda lühidalt, mis seal on (nt vana mööbel, ehitusjäätmed, puitprügi), ja lisa fotod lisade tabelisse. Ühistu teavitab elanikke ette, et isiklikud esemed tuleb enne tähtaega ära viia. Kui ohtlike jäätmete olemasolu ei ole teada, arvestab pakkuja ainult tavaprahiga. Ohtlike jäätmete käitlus tehakse lisatööna pakkumuses esitatud ühikuhinnaga.',
+    'Kirjelda lühidalt, mis seal on (nt vana mööbel, ehitusjäätmed, puitprügi), ja lisa fotod lisade tabelisse. Ühistu teavitab elanikke ette, et isiklikud esemed tuleb enne tähtaega ära viia.',
+    'Trepikoja ventilatsioon lahendatakse koos suitsuärastusega.',
+    'Lammutatavad korstnad lammutatakse pööningu või katuse tasapinnast ja suletakse. Säilitatavate korstnate puhul lahendatakse korstna läbiviik soojustusest, tuleohutus ja korstnapühkija kontroll.',
+    'Kehtib kõigi tehnosüsteemide (küte, vesi, kanalisatsioon) torustike kohta ruumides, kus isolatsioon võib kahjustada saada.',
+    'Köetavate ruumide puhul tagada välisseina ja akna liitekoha arvutuslik keskmine joonsoojusläbivus ≤0,05 W/(m*K).',
+    'Šahtid ja korstnad lammutatakse pööningu või katuse tasapinnast ja suletakse. Kasutusele jäävad šahtid ehitatakse ümber vastavalt projekteeritavale ventilatsioonilahendusele.'
+  ];
+  for (const b of FORM) if (b.k === 'obsku') OBSOLETE_KU.push(...b.list);
+  function seedDefaults() {
+    for (const id in st.values) { const e = st.values[id]; if (e && typeof e.ku === 'string' && OBSOLETE_KU.includes(e.ku.trim())) delete e.ku; }
+    for (const b of FORM) if (b.k === 'table' && b.rows) for (const r of b.rows) {
+      if (!r.kuDef) continue;
+      const e = st.values[r.id] = st.values[r.id] || {};
+      if (e.ku == null) e.ku = r.kuDef;
+    }
+  }
+  seedDefaults();
+
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const rowById = {};
+  const rowEls = {};
+  const condEls = [];
+  const navLinks = [];   // {a, rowIds, badge}
+
+  function entry(id) { return st.values[id] || (st.values[id] = {}); }
+
+  // ---------- ehitamine ----------
+  const main = $('main');
+  let curSection = null, curH2 = null, textBuf = null;
+  let sectionRows = null;
+
+  function flushText() { textBuf = null; }
+  function addText(container, b) {
+    if (!textBuf) {
+      const d = el('details', 'text');
+      d.open = true;
+      const s = el('summary', null, 'Põhja tekst');
+      d.append(s);
+      container.append(d);
+      textBuf = { d, s, list: null, n: 0 };
+    }
+    textBuf.n++;
+    textBuf.s.textContent = 'Põhja tekst (' + textBuf.n + ' lõiku)';
+    if (b.k === 'li') {
+      if (!textBuf.list) { textBuf.list = el('ul'); textBuf.d.append(textBuf.list); }
+      textBuf.list.append(el('li', null, b.t));
+    } else {
+      textBuf.list = null;
+      textBuf.d.append(el('p', null, b.t));
+    }
+  }
+
+  function makeSelect(id, opts, value, label) {
+    const s = el('select');
+    s.id = id;
+    if (label) s.setAttribute('aria-label', label);
+    s.append(new Option('— vali —', ''));
+    for (const o of opts) s.append(new Option(o, o));
+    s.value = value || '';
+    s.classList.toggle('empty', !s.value);
+    return s;
+  }
+  function autoGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 320) + 'px'; }
+
+  function buildRow(t, r) {
+    rowById[r.id] = { t, r };
+    const kv = t.kind === 'kv';
+    const row = el('div', 'row'); row.id = 'row-' + r.id;
+    const lab = el('div', 'lab', r.label);
+    if (t.nonote && r.note.length) for (const n of r.note) lab.append(el('small', null, n));
+    row.append(lab);
+    const ctl = el('div', 'ctl');
+    const e = st.values[r.id] || {};
+    if (r.fixed) ctl.append(el('div', 'fixed', r.fixed));
+    if (r.main) {
+      const s = makeSelect('v-' + r.id, r.main.opts, e.v || r.main.def, r.label);
+      s.addEventListener('change', () => { entry(r.id).v = s.value; s.classList.toggle('empty', !s.value); changed(); });
+      ctl.append(s);
+    }
+    const subWrap = el('div', 'ctl');
+    r.subs.forEach((sb, i) => {
+      const l = el('label'); l.append(el('span', null, sb.lab));
+      const s = makeSelect('s-' + r.id + '-' + i, sb.opts, (e.s && e.s[i]) || sb.def, r.label + ': ' + sb.lab);
+      s.addEventListener('change', () => { const en = entry(r.id); en.s = en.s || []; en.s[i] = s.value; s.classList.toggle('empty', !s.value); changed(); });
+      l.append(s); subWrap.append(l);
+    });
+    if (r.subs.length) ctl.append(subWrap);
+    let ta = null;
+    if (r.fields) {
+      const fw = el('div', 'fields');
+      r.fields.forEach((f, i) => {
+        const l = el('label'); l.append(el('span', null, f.lab));
+        const inp = el('input'); inp.type = f.type || 'text'; inp.id = 'f-' + r.id + '-' + i;
+        if (f.ac) inp.autocomplete = f.ac;
+        inp.value = (e.f && e.f[i]) || '';
+        inp.addEventListener('input', () => { const en = entry(r.id); en.f = en.f || []; en.f[i] = inp.value; changed(true); });
+        l.append(inp); fw.append(l);
+      });
+      ctl.append(fw);
+    }
+    if (kv && r.input) {
+      ta = el('textarea'); ta.rows = 1; ta.id = 'k-' + r.id; ta.setAttribute('aria-label', r.label);
+      if (r.ph) ta.placeholder = r.ph;
+      ctl.append(ta);
+    }
+    row.append(ctl);
+    let note = null;
+    if (!kv && !t.nonote) {
+      note = el('div', 'note');
+      row.append(note);
+    }
+    if (!ta && !(r.fields && kv)) {
+      ta = el('textarea'); ta.rows = 1; ta.id = 'k-' + r.id;
+      ta.setAttribute('aria-label', r.label + ': ' + (t.kuLabel || 'täpsustus'));
+      ta.placeholder = r.ph || (kv ? 'Täpsustus' : (t.kind === 'work' ? 'Mida täpsemalt soovite? Nt kogus, ulatus, materjal' : 'Märkused'));
+      if (r.hint && r.kuDef) {
+        const wrap = el('div', 'kuwrap');
+        wrap.append(ta, el('div', 'hint', r.hint));
+        (kv ? ctl : row).append(wrap);
+      } else (kv ? ctl : row).append(ta);
+    }
+    if (ta) {
+      ta.value = e.ku || '';
+      const markDef = () => ta.classList.toggle('def', !!r.kuDef && ta.value.trim() === r.kuDef.trim());
+      ta.addEventListener('input', () => { entry(r.id).ku = ta.value; autoGrow(ta); markDef(); changed(true); });
+      markDef(); ta._markDef = markDef;
+      requestAnimationFrame(() => autoGrow(ta));
+    }
+    const msg = el('div', 'msg');
+    row.append(msg);
+    rowEls[r.id] = { row, note, subWrap, ta, msg };
+    sectionRows && sectionRows.push(r.id);
+    return row;
+  }
+
+  function buildTable(container, t) {
+    if (t.cap) container.append(el('div', 'cap', t.cap));
+    if (t.kind === 'static') {
+      const d = el('details', 'text');
+      d.open = true;
+      d.append(el('summary', null, 'Näita tabelit (' + t.rows.length + ' rida)'));
+      const box = el('div', 'tbl static');
+      for (const r of t.rows) {
+        const sr = el('div', 'srow' + (r.sub ? ' sub' : ''));
+        sr.append(el('div', null, r.label));
+        const right = el('div');
+        for (const x of r.text) right.append(el('p', null, x));
+        sr.append(right);
+        box.append(sr);
+      }
+      d.append(box);
+      container.append(d);
+      return;
+    }
+    const box = el('div', 'tbl' + (t.kind === 'kv' ? ' kv' : '') + (t.nonote ? ' nn' : ''));
+    const head = el('div', 'thead');
+    if (t.kind === 'kv') { head.append(el('div', null, 'Andmed'), el('div', null, t.id === 't10' ? 'Toon / viimistlus' : 'Väärtus')); }
+    else if (t.nonote) { head.append(el('div', null, 'Töö'), el('div', null, 'Valik'), el('div', null, t.kuLabel)); }
+    else { head.append(el('div', null, 'Töö'), el('div', null, 'Valik'), el('div', null, 'Nõue / selgitus'), el('div', null, t.kuLabel)); }
+    box.append(head);
+    for (const r of t.rows) {
+      if (r.grp) { const g = el('div', 'grp'); g.append(el('div', 'grp-t', r.label)); for (const x of r.text || []) g.append(el('p', null, x)); box.append(g); continue; }
+      box.append(buildRow(t, r));
+    }
+    if (t.lisa) {
+      const l = el('div', 'lisa');
+      l.append(el('div', 'lab', 'Lisamärkused'));
+      const ta = el('textarea'); ta.rows = 2; ta.id = 'lisa-' + t.id; ta.setAttribute('aria-label', (t.cap || '') + ' lisamärkused');
+      ta.value = (st.lisa || {})[t.id] || '';
+      ta.addEventListener('input', () => { st.lisa = st.lisa || {}; st.lisa[t.id] = ta.value; autoGrow(ta); changed(true); });
+      requestAnimationFrame(() => autoGrow(ta));
+      l.append(ta); box.append(l);
+    }
+    container.append(box);
+  }
+
+  const nav = $('nav');
+  let condBox = null;
+  for (const b of FORM) {
+    if (b.k === 'title' || b.intro) continue;
+    if (b.k === 'h1' || b.k === 'h2') {
+      flushText();
+      condBox = null;
+      const h = el(b.k === 'h1' ? 'h2' : 'h3', b.k === 'h1' ? 'sec' : 'sub', b.n + ' ' + b.t);
+      h.id = 'sec-' + b.n.replace(/\./g, '-');
+      const a = el('a', b.k); a.href = '#' + h.id;
+      a.append(el('span', null, b.n + ' ' + b.t));
+      const badge = el('span', 'n ok', '');
+      a.append(badge);
+      a.addEventListener('click', ev => { ev.preventDefault(); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      nav.append(a);
+      sectionRows = [];
+      navLinks.push({ a, rowIds: sectionRows, badge, level: b.k });
+      if (b.cond) {
+        main.append(h);
+        const off = el('div', 'cond-off', 'Peatükk ilmub, kui tabelis „Rekonstrueeritav hoone“ on märgitud, et korterites on gaasiseadmed.');
+        condBox = el('div'); condBox.style.display = 'contents';
+        main.append(off, condBox);
+        condEls.push({ box: condBox, off, a });
+        continue;
+      }
+      main.append(h);
+      continue;
+    }
+    const target = (b.cond && condBox) ? condBox : main;
+    if (b.k === 'p' || b.k === 'li') { addText(target, b); continue; }
+    if (b.k === 'table') { flushText(); buildTable(target, b); }
+  }
+  // h1 lingid koondavad alampeatükkide read
+  navLinks.forEach((n, i) => {
+    if (n.level !== 'h1') return;
+    for (let j = i + 1; j < navLinks.length && navLinks[j].level !== 'h1'; j++) n.rowIds.push(...navLinks[j].rowIds);
+  });
+
+  // ---------- olek ----------
+  let filter = null;
+  function refresh() {
+    const res = LU.check(FORM, st);
+    const byRow = {};
+    for (const is of res.issues) (byRow[is.id] = byRow[is.id] || []).push(is);
+    const gas = LU.gasActive(FORM, st);
+    for (const c of condEls) { c.box.style.display = gas ? 'contents' : 'none'; c.off.style.display = gas ? 'none' : ''; }
+    for (const id in rowEls) {
+      const { r } = rowById[id];
+      const E = rowEls[id];
+      const list = byRow[id] || [];
+      E.row.classList.toggle('missing', false);
+      E.row.classList.toggle('basis', list.some(x => x.type === 'basis'));
+      E.row.classList.toggle('conflict', list.some(x => x.type === 'conflict' || x.type === 'note'));
+      E.msg.replaceChildren(...list.map(x => el('span', x.type === 'basis' ? 'b' : 'c', x.msg)));
+      if (E.note) {
+        E.note.replaceChildren();
+        if (r.note.length) {
+          const applies = LU.noteApplies(st, r);
+          E.note.classList.toggle('na', !applies);
+          if (!applies) E.note.append(el('span', 'na-tag', 'ei kohaldu'));
+          for (const n of r.note) E.note.append(el('p', null, n));
+        }
+      }
+      if (r.subs.length && r.main) {
+        const on = LU.subsActive(st, r);
+        E.subWrap.style.display = '';
+        E.subWrap.classList.toggle('off', !on);
+        E.subWrap.querySelectorAll('select').forEach(s => { s.disabled = !on; s.title = on ? '' : 'Aktiveerub pärast põhivaliku tegemist'; });
+      }
+      const v = LU.chosen(st, r);
+      if (E.ta && !r.input) E.ta.placeholder = (v && (LU.DEFER.test(v) || v === 'Muu')) ? 'Kirjuta, millise lahendusega pakkuja peab arvestama' : r.ph ? r.ph : (rowById[id].t.kind === 'work' ? 'Mida täpsemalt soovite? Nt kogus, ulatus, materjal' : (rowById[id].t.kind === 'kv' ? 'Täpsustus' : 'Märkused'));
+    }
+    const cnt = t => res.issues.filter(x => x.type === t).length;
+    $('nDone').textContent = res.done; $('nTotal').textContent = res.total;
+    $('nBasis').textContent = cnt('basis'); $('nConflict').textContent = cnt('conflict') + cnt('note');
+    $('meterFill').style.width = (res.total ? (100 * res.done / res.total) : 0) + '%';
+    for (const n of navLinks) {
+      const ids = n.rowIds.filter(id => LU.visible(FORM, st, rowById[id].t));
+      const warn = ids.filter(id => (byRow[id] || []).length).length;
+      if (!ids.length || !warn) { n.badge.textContent = ''; n.badge.className = 'n ok'; n.badge.title = ''; }
+      else { n.badge.textContent = warn; n.badge.className = 'n w'; n.badge.title = warn + ' hoiatust'; }
+    }
+    return res;
+  }
+
+  let saveT = null, lastRes = null;
+  function changed(typing) {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      try { localStorage.setItem(KEY, LU.toJSON(st)); $('savedAt').textContent = 'Salvestatud brauserisse ' + new Date().toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' }); }
+      catch (e) { $('savedAt').textContent = 'Brauserisse salvestamine ei õnnestu – salvesta fail (JSON).'; }
+    }, 400);
+    if (typing) { clearTimeout(changed.t); changed.t = setTimeout(() => { lastRes = refresh(); }, 250); }
+    else lastRes = refresh();
+  }
+
+  // probleemide läbikäik: klõps kiibil viib järgmise sellise reani
+  const cursor = { basis: -1, conflict: -1 };
+  function jump(type) {
+    const res = lastRes || refresh();
+    const ids = [...new Set(res.issues.filter(x => x.type === type || (type === 'conflict' && x.type === 'note')).map(x => x.id))];
+    if (!ids.length) { toast('Ühtegi sellist rida ei ole.'); return; }
+    // dokumendi järjekorras
+    const order = Object.keys(rowEls);
+    ids.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    cursor[type] = (cursor[type] + 1) % ids.length;
+    const r = rowEls[ids[cursor[type]]].row;
+    r.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+    const f = r.querySelector('select, textarea'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 350);
+    toast((cursor[type] + 1) + ' / ' + ids.length);
+  }
+    $('chBasis').addEventListener('click', () => jump('basis'));
+  $('chConflict').addEventListener('click', () => jump('conflict'));
+
+  // ---------- teated ----------
+  let toastT = null;
+  function toast(text, ms) {
+    const t = $('toast'); t.textContent = text; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 2600);
+  }
+
+  // ---------- failid ----------
+  let downloads = null;
+  (async () => {
+    try { if (window.claude && window.claude.use) downloads = await window.claude.use('downloads'); } catch (e) { downloads = null; }
+  })();
+  function baseName() {
+    const r = LU.findRow(FORM, 't1', 'Aadress');
+    const a = r ? LU.ku(st, r.id).trim() : '';
+    const slug = a.split(',').slice(-2).join(' ').replace(/[^\p{L}\p{N} ]+/gu, '').trim().replace(/\s+/g, '_').slice(0, 60);
+    return 'Lahteulesanne' + (slug ? '_' + slug : '') + '_' + new Date().toISOString().slice(0, 10);
+  }
+  async function save(filename, data, okText) {
+    if (!downloads) {
+      if (!window.claude) {   // fail on avatud otse brauseris: tavaline allalaadimine
+        try {
+          const blob = data instanceof Uint8Array ? new Blob([data]) : new Blob([data], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = filename;
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          toast(okText || 'Fail on salvestatud.');
+          return true;
+        } catch (e) { /* jätkab teatega */ }
+      }
+      toast('Faili allalaadimine ei ole selles vaates saadaval. Ava vorm claude.ai lehel.', 4200);
+      return false;
+    }
+    try { await downloads.save({ filename, data }); toast(okText || 'Fail on salvestatud.'); return true; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') toast('Salvestamine katkestati.');
+      else if (c === 'rate_limited') toast('Üks salvestamise aken on juba avatud. Proovi hetke pärast uuesti.');
+      else toast('Faili ei õnnestunud salvestada (' + (c || 'viga') + ').', 4200);
+      return false;
+    }
+  }
+  function today() { return new Date().toLocaleDateString('et-EE'); }
+  $('btnDocx').addEventListener('click', () => {
+    const bytes = LU.docx(FORM, st, { date: today() });
+    save(baseName() + '.docx', bytes, 'Word on salvestatud.');
+  });
+  $('btnJson').addEventListener('click', async () => {
+    const ok = await save(baseName() + '.json', LU.toJSON(st), 'Salvestus on alla laaditud. Ava see hiljem nupuga „Ava salvestus…“.');
+    if (!ok && !downloads) {
+      try { await navigator.clipboard.writeText(LU.toJSON(st)); toast('Allalaadimine pole siin võimalik. Salvestus on kopeeritud lõikelauale – kleebi see .json faili.', 5200); }
+      catch (e) { /* ei õnnestunud */ }
+    }
+  });
+  $('btnCsv').addEventListener('click', () => save(baseName() + '.csv', LU.csv(FORM, st), 'CSV on salvestatud.'));
+  $('fileIn').addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try {
+      const s = LU.fromJSON(await f.text());
+      st = s; applyState(); toast('Salvestus „' + f.name + '“ on avatud.');
+    } catch (e) { toast(e.message || 'Faili ei õnnestunud lugeda.', 4200); }
+    ev.target.value = '';
+  });
+  let armT = null;
+  $('btnClear').addEventListener('click', () => {
+    const b = $('btnClear');
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = 'Kinnita tühjendamine';
+      clearTimeout(armT); armT = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Tühjenda'; }, 4000);
+      return;
+    }
+    clearTimeout(armT); b.classList.remove('armed'); b.textContent = 'Tühjenda';
+    st = LU.emptyState(); applyState(); toast('Vorm on tühjendatud.');
+  });
+
+  function applyState() {
+    dropStale(); seedDefaults();
+    for (const id in rowEls) {
+      const { r } = rowById[id];
+      const e = st.values[id] || {};
+      const v = document.getElementById('v-' + id);
+      if (v) { v.value = e.v || (r.main && r.main.def) || ''; v.classList.toggle('empty', !v.value); }
+      r.subs.forEach((sb, i) => { const s = document.getElementById('s-' + id + '-' + i); if (s) { s.value = (e.s && e.s[i]) || sb.def || ''; s.classList.toggle('empty', !s.value); } });
+      if (rowEls[id].ta) { rowEls[id].ta.value = e.ku || ''; autoGrow(rowEls[id].ta); if (rowEls[id].ta._markDef) rowEls[id].ta._markDef(); }
+      if (r.fields) r.fields.forEach((f, i) => { const inp = document.getElementById('f-' + id + '-' + i); if (inp) inp.value = (e.f && e.f[i]) || ''; });
+    }
+    document.querySelectorAll('textarea[id^="lisa-"]').forEach(t => { t.value = (st.lisa || {})[t.id.slice(5)] || ''; autoGrow(t); });
+    changed();
+  }
+
+  // ---------- eelvaade ----------
+  function renderSheet() {
+    const body = $('sheetBody'); body.replaceChildren();
+    const model = LU.docModel(FORM, st, { date: today() });
+    let ul = null;
+    for (const m of model) {
+      if (m.t !== 'li') ul = null;
+      if (m.t === 'title') body.append(el('h1', null, m.text));
+      else if (m.t === 'meta') body.append(el('div', 'meta', m.text));
+      else if (m.t === 'h1') body.append(el('h2', null, m.text));
+      else if (m.t === 'h2') body.append(el('h3', null, m.text));
+      else if (m.t === 'p') body.append(el('p', null, m.text));
+      else if (m.t === 'li') { if (!ul) { ul = el('ul'); body.append(ul); } ul.append(el('li', null, m.text)); }
+      else if (m.t === 'cap') body.append(el('div', 'tcap', m.text));
+      else if (m.t === 'table') {
+        const tb = el('table');
+        const cg = el('colgroup');
+        const tot = m.widths.reduce((a, b) => a + b, 0);
+        m.widths.forEach(w => { const c = el('col'); c.style.width = (100 * w / tot) + '%'; cg.append(c); });
+        tb.append(cg);
+        for (const r of m.rows) {
+          const tr = el('tr', r.kind === 'row' ? null : r.kind);
+          for (const c of r.cells) {
+            const td = el('td'); if (c.span > 1) td.colSpan = c.span;
+            for (const l of c.lines) td.append(el('p', [l.red ? 'red' : '', l.muted ? 'mut' : '', l.bold ? 'b' : '', l.it ? 'it' : ''].join(' ').trim() || null, l.text));
+            tr.append(td);
+          }
+          tb.append(tr);
+        }
+        body.append(tb);
+      }
+    }
+  }
+  $('btnPreview').addEventListener('click', () => { renderSheet(); $('overlay').hidden = false; $('btnClose').focus(); });
+  $('btnClose').addEventListener('click', () => { $('overlay').hidden = true; $('btnPreview').focus(); });
+  $('overlay').addEventListener('click', ev => { if (ev.target === $('overlay')) $('btnClose').click(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('overlay').hidden) $('btnClose').click(); });
+
+
+
+  // ---------- EHR andmed ehitisregistri koodi järgi (tabel 2) ----------
+  const EHR_HOSTS = ['https://devkluster.ehr.ee/api/building/v2/buildingData?ehr_code=', 'https://livekluster.ehr.ee/api/building/v2/buildingData?ehr_code='];
+  const ehrStatus = el('div', 'ads-hint'); ehrStatus.hidden = true;
+  const gasHint = el('div', 'ads-hint'); gasHint.hidden = true;
+  (() => { const k = document.getElementById('k-t2r1'); if (k) k.parentElement.append(ehrStatus);
+           const g = document.getElementById('v-t2r5'); if (g) g.parentElement.append(gasHint); })();
+  const numEt = x => String(x).replace(/\.0+$/, '').replace('.', ',');
+  function setTa(id, value) {
+    const t = document.getElementById('k-' + id);
+    if (!t || t.value.trim()) return false;
+    t.value = value; entry(id).ku = value; autoGrow(t); return true;
+  }
+  function setSel(domId, rowId, value, subIndex) {
+    const s = document.getElementById(domId);
+    if (!s || s.value || ![...s.options].some(o => o.value === value)) return false;
+    s.value = value; s.classList.remove('empty');
+    const e = entry(rowId);
+    if (subIndex == null) e.v = value; else { e.s = e.s || []; e.s[subIndex] = value; }
+    return true;
+  }
+  function heatOption(liik, allikas) {
+    const t = ((liik || '') + ' | ' + (allikas || '')).toLowerCase();
+    if (t.includes('kaugküte')) return 'Kaugküte';
+    if (/maasoojus/.test(t)) return 'Maasoojuspump';
+    if (/õhk-vesi/.test(t)) return 'Õhk-vesi soojuspump';
+    if (/gaas/.test(t)) return 'Katel (gaas)';
+    if (/ahi|ahju|kamin|pliit/.test(t)) return 'Ahi, kamin või pliit';
+    if (/elektri/.test(t)) return 'Elektriotseküte';
+    return '';
+  }
+  function lodAreas(j) {
+    const P = j && j[0] && j[0].particles;
+    if (!Array.isArray(P) || !P.length) return null;
+    let wall = 0, roof = 0, zmin = Infinity, zmax = -Infinity;
+    const dir = { N: 0, E: 0, S: 0, W: 0 };
+    for (const t of P) {
+      const a = Number(t.area) || 0;
+      zmin = Math.min(zmin, t.z0, t.z1, t.z2); zmax = Math.max(zmax, t.z0, t.z1, t.z2);
+      if (Math.abs(t.nz) < 0.2) {
+        wall += a;
+        const az = (Math.atan2(t.nx, t.ny) * 180 / Math.PI + 360) % 360;   // 0 = põhja suunas
+        dir[az < 45 || az >= 315 ? 'N' : az < 135 ? 'E' : az < 225 ? 'S' : 'W'] += a;
+      } else if (t.nz >= 0.2) roof += a;
+    }
+    if (!wall) return null;
+    const fp = footprint(P);
+    return { wall, roof, dir, height: zmax - zmin, len: fp ? fp.L : 0, wid: fp ? fp.W : 0 };
+  }
+  // hoone pikkus ja laius: tahkude tippude kumera katte väikseima pindalaga ümbritsev ristkülik
+  function footprint(P) {
+    const pts = [];
+    for (const t of P) pts.push([+t.x0, +t.y0], [+t.x1, +t.y1], [+t.x2, +t.y2]);
+    const s = [...new Map(pts.filter(p => isFinite(p[0]) && isFinite(p[1])).map(p => [p[0].toFixed(2) + ',' + p[1].toFixed(2), p])).values()]
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (s.length < 3) return null;
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of s) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = s.length - 1; i >= 0; i--) { const p = s[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    const h = lo.slice(0, -1).concat(up.slice(0, -1));
+    let best = null;
+    for (let i = 0; i < h.length; i++) {
+      const a = h[i], b = h[(i + 1) % h.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 1e-6) continue;
+      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      let a1 = Infinity, b1 = -Infinity, a2 = Infinity, b2 = -Infinity;
+      for (const p of h) { const d1 = p[0] * ux + p[1] * uy, d2 = -p[0] * uy + p[1] * ux; a1 = Math.min(a1, d1); b1 = Math.max(b1, d1); a2 = Math.min(a2, d2); b2 = Math.max(b2, d2); }
+      const w = b1 - a1, d = b2 - a2;
+      if (!best || w * d < best.A) best = { A: w * d, L: Math.max(w, d), W: Math.min(w, d) };
+    }
+    return best;
+  }
+  async function ehrFill(code) {
+    code = String(code || '').trim();
+    if (!/^\d{9}$/.test(code)) return;
+    ehrStatus.textContent = 'Laen ehitisregistri andmeid…'; ehrStatus.hidden = false;
+    // LOD2 3D mudeli tahud (EHR 3D kaksik): välispiirete pindalad
+    const lod2P = fetch('https://livekluster.ehr.ee/api/3dtwin/v1/rest-api/particles', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([code]) })
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    let j = null, err = '';
+    for (const h of EHR_HOSTS) {
+      try { const r = await fetch(h + encodeURIComponent(code)); if (r.ok) { j = await r.json(); break; } err = 'HTTP ' + r.status; }
+      catch (e) { err = e && e.message || 'viga'; }
+    }
+    const e = j && j.ehitis;
+    if (!e || !e.ehitiseAndmed) {
+      ehrStatus.textContent = j ? 'Ehitisregistrist ei leitud koodiga ' + code + ' hoonet.' : 'Ehitisregistri päring ebaõnnestus (' + err + '). Täida andmed käsitsi.';
+      return;
+    }
+    const pohi = e.ehitisePohiandmed || {};
+    const tech = ((e.ehitiseTehnilisedNaitajad || {}).tehnilineNaitaja || []);
+    const tv = kood => { const x = tech.find(t => t.klKood === kood); return x ? String(x.nimetus || '') : ''; };
+    const osad = ((e.ehitiseKehand || {}).kehand || []).flatMap(k => ((k.ehitiseOsad || {}).ehitiseOsa) || []);
+    const korterid = osad.filter(o => o.liik === 'K').length;
+    const filled = [];
+    if (pohi.maxKorrusteArv && setTa('t2r2', String(pohi.maxKorrusteArv))) filled.push('korruste arv');
+    if (korterid && setTa('t2r3', String(korterid))) filled.push('korterite arv');
+    const vsein = tv('KONS_VSEIN'), vviim = tv('KONS_VALISV');
+    const eluPind = ((e.ehitiseKasutusotstarbed || {}).kasutusotstarve || []).filter(x => !x.ehos_id).map(x => x.eluruumidePind).find(Boolean);
+    if (e.ehitiseAndmed.esmaneKasutus && setTa('t2r6', String(e.ehitiseAndmed.esmaneKasutus))) filled.push('esmane kasutus');
+    if (vsein && setTa('t2r7', vsein + (vviim && !/^muu$/i.test(vviim) ? '; välisviimistlus: ' + vviim : ''))) filled.push('välisseina liik');
+    if (pohi.suletud_netopind && setTa('t2r8', numEt(pohi.suletud_netopind))) filled.push('suletud netopind');
+    if (eluPind && setTa('t2r9', numEt(eluPind))) filled.push('eluruumide pind');
+    const heat = heatOption(tv('TEHNO_SOOJAVLIIK'), tv('TEHNO_SOOJUSA'));
+    if (heat && setSel('s-t2r4-0', 't2r4', heat, 0)) filled.push('pealmine kütteallikas');
+    // energiamärgis tabelisse 2: viimasena väljastatud olemasoleva hoone teatis või kaalutud energiaerikasutuse märgis
+    const EM_TYPES = /^(Olemasoleva hoone energiamärgise teatis|Kaalutud energiaerikasutuse energiamärgis)$/;
+    const ems = ((e.ehitiseEnergiamargised || {}).energiamargis || [])
+      .filter(m => EM_TYPES.test(String(m.dokLiik || '').trim()) && !/KEHTETU/.test(String(m.seisund || '')))
+      .sort((a, b) => String(b.energiaValjastKp || '').localeCompare(String(a.energiaValjastKp || '')));
+    const kpEt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; };
+    let emText;
+    if (ems.length) {
+      const m = ems[0];
+      emText = 'Klass ' + (m.energiaKlass || '?') +
+        (m.etaKekVal ? ', ' + (m.etaKekType || 'KEK') + ' ' + m.etaKekVal + ' kWh/(m²·a)' : '') +
+        (m.energiaValjastKp ? ', väljastatud ' + kpEt(m.energiaValjastKp) : '');
+    } else emText = 'Ehitisregistris ei ole kehtivat olemasoleva hoone energiamärgist.';
+    if (setTa('t2r15', emText)) filled.push('energiamärgis');
+    // gaasi vihje: hoone ja korterite tehnilised näitajad + energiamärgise maagaasi tarbimine
+    const kOsad = osad.filter(o => o.liik === 'K');
+    const otv = (o, kood) => { const x = (((o.ehitiseOsaTehnilisedNaitajad || {}).tehnilineNaitaja) || []).find(t => t.klKood === kood); return x ? String(x.nimetus || '') : ''; };
+    const cnt = f => kOsad.filter(f).length;
+    const kGaas = cnt(o => /võrk|mahuti|olemas/i.test(otv(o, 'TEHNO_GAAS')) || /olemas/i.test(otv(o, 'TEHNO_GAASIPAIGALDIS')));
+    const hGaas = /olemas|võrk|mahuti/i.test(tv('TEHNO_GAAS'));
+    let gasUse = '';
+    const emU = ems.find(m => (((m.energiakasutused || {}).energiaKandja) || []).length);
+    if (emU) {
+      const ek = (((emU.energiakasutused || {}).energiaKandja) || []).find(k => /gaas/i.test(String(k.kytteLiik || '') + ' ' + String(k.kytteLiikTxt || '')));
+      if (ek) {
+        const q = ek.tarnEnKK != null ? numEt(Math.round(Number(ek.tarnEnKK))) + ' ' + String(ek.tarnEnKKYhikTxt || 'm³').replace(/^M3$/i, 'm³') : (ek.tarnEn != null ? numEt(Math.round(Number(ek.tarnEn))) + ' kWh' : '');
+        if (q) gasUse = 'Energiamärgise järgi maagaasi tarbimine ' + q + ' aastas.';
+      }
+    }
+    const gp = [];
+    if (kOsad.length && kGaas) {
+      gp.push('Ehitisregistri järgi on ' + kGaas + ' korteril ' + kOsad.length + '-st võrgu- või mahutigaas.');
+    } else if (hGaas) gp.push('Ehitisregistri järgi on hoones võrgu- või mahutigaas.');
+    if (gasUse) gp.push(gasUse);
+    if (gp.length) gp.push('Registri korteriandmed võivad olla aegunud. Kontrolli, millised gaasiseadmed korterites praegu on.');
+    gasHint.textContent = gp.join(' ');
+    gasHint.hidden = !gp.length;
+    const lod2 = lodAreas(await lod2P);
+    if (lod2) {
+      const f0 = v => Math.round(v).toLocaleString('et-EE'), f1 = v => numEt(v.toFixed(1));
+      let n = 0;
+      n += setTa('t2r10', f0(lod2.wall)); n += setTa('t2r11', f0(lod2.roof));
+      if (lod2.len) { n += setTa('t2r12', f1(lod2.len)); n += setTa('t2r13', f1(lod2.wid)); }
+      n += setTa('t2r14', f1(lod2.height));
+      if (n) filled.push('pindalad ja mõõdud (LOD2)');
+    }
+    ehrStatus.textContent = 'Ehitisregistri andmed laaditud' + (filled.length ? ' – täideti: ' + filled.join(', ') + '.' : '. Tühje välju, mida täita, ei olnud.');
+    changed();
+    if (filled.length) toast('Ehitisregistrist täideti: ' + filled.join(', ') + '.', 4200);
+  }
+  (() => {
+    const k = document.getElementById('k-t2r1');
+    if (k) k.addEventListener('change', () => ehrFill(k.value));
+  })();
+
+  // ---------- In-ADS aadressiotsing (Maa- ja Ruumiamet) ----------
+  // Gazetteer vastab JSONP-na. claude.ai lehel blokeerib turvapoliitika välised skriptid,
+  // failina avatud vormis töötab.
+  (function inAds() {
+    const ta = document.getElementById('k-t1r1');
+    if (!ta) return;
+    const HOSTS = ['https://aks.geoportaal.ee/inaks/inaadress/gazetteer', 'https://inaadress.maaamet.ee/inaadress/gazetteer'];
+    let host = 0, seq = 0, timer = null, items = [], active = -1, failed = 0, dead = false;
+    const wrap = ta.parentElement;
+    wrap.style.position = 'relative';
+    ta.setAttribute('role', 'combobox');
+    ta.setAttribute('aria-autocomplete', 'list');
+    ta.setAttribute('aria-expanded', 'false');
+    ta.placeholder = 'Alusta aadressi sisestamist, nt „Sõpruse puiestee 244, Tallinn“';
+    const list = el('ul', 'ads-list'); list.id = 'ads-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
+    ta.setAttribute('aria-controls', 'ads-list');
+    const hint = el('div', 'ads-hint'); hint.hidden = true;
+    wrap.append(list, hint);
+
+    function jsonp(q) {
+      return new Promise((resolve, reject) => {
+        const cb = '__inads' + (++seq);
+        const sc = document.createElement('script');
+        let done = false;
+        const end = () => { done = true; clearTimeout(to); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); };
+        window[cb] = d => { if (!done) { end(); resolve(d); } };
+        sc.onerror = () => { if (!done) { end(); reject(new Error('net')); } };
+        const to = setTimeout(() => { if (!done) { end(); reject(new Error('timeout')); } }, 6000);
+        const p = new URLSearchParams({ address: q, results: '8', appartment: '0', tech: '0', ihist: '0', ehr1: '1', callback: cb });
+        sc.src = HOSTS[host] + '?' + p.toString();
+        document.head.append(sc);
+      });
+    }
+    function findKey(o, keys, depth) {
+      if (!o || typeof o !== 'object' || depth > 4) return '';
+      for (const k of keys) if (o[k] != null && o[k] !== '') return String(o[k]);
+      for (const v of Object.values(o)) { const r = findKey(v, keys, (depth || 0) + 1); if (r) return r; }
+      return '';
+    }
+    function close() { list.hidden = true; ta.setAttribute('aria-expanded', 'false'); active = -1; ta.removeAttribute('aria-activedescendant'); }
+    function render() {
+      list.replaceChildren();
+      if (!items.length) { close(); return; }
+      items.forEach((a, i) => {
+        const li = el('li', 'ads-item' + (i === active ? ' on' : ''));
+        li.id = 'ads-opt-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === active ? 'true' : 'false');
+        li.append(el('span', 'ads-main', a.text));
+        if (a.ehr) li.append(el('span', 'ads-sub', 'EHR ' + a.ehr));
+        else if (a.kind === 'KATASTRIYKSUS') li.append(el('span', 'ads-sub', 'katastriüksus'));
+        li.addEventListener('mousedown', ev => { ev.preventDefault(); pick(i); });
+        list.append(li);
+      });
+      list.hidden = false; ta.setAttribute('aria-expanded', 'true');
+      if (active >= 0) ta.setAttribute('aria-activedescendant', 'ads-opt-' + active);
+    }
+    function pick(i) {
+      const a = items[i]; if (!a) return;
+      ta.value = a.text; autoGrow(ta);
+      const e = entry('t1r1'); e.ku = a.text; e.ads = { ads_oid: a.oid || '', adr_id: a.adr || '', ehr: a.ehr || '' };
+      close();
+      const kood = document.getElementById('k-t2r1');
+      if (a.ehr && kood && !kood.value.trim()) {
+        kood.value = a.ehr; entry('t2r1').ku = a.ehr; autoGrow(kood);
+        toast('Ehitisregistri kood ' + a.ehr + ' lisati In-ADS-ist tabelisse 2.');
+      }
+      changed();
+      kyLookup(a.raw);
+      if (a.ehr && kood && kood.value.trim() === a.ehr) ehrFill(a.ehr);
+    }
+
+    // ---- Korteriühistu äriregistrist (RIK avalik otsing) ----
+    const kyTa = document.getElementById('k-t1r2');
+    const kyBox = el('div', 'ads-hint'); kyBox.hidden = true;
+    if (kyTa) kyTa.parentElement.append(kyBox);
+    const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function kyText(c) { return c.name + ' (registrikood ' + c.reg_code + ')'; }
+    function setKy(c, auto) {
+      kyTa.value = kyText(c); entry('t1r2').ku = kyTa.value; entry('t1r2').ar = { reg_code: String(c.reg_code) };
+      autoGrow(kyTa); kyBox.hidden = true; changed();
+      if (auto) toast('Korteriühistu lisati äriregistrist: ' + c.name);
+    }
+    async function kyLookup(r) {
+      if (!kyTa || !r) return;
+      const street = r.tanav || r.kohanimi;
+      if (!street || !r.nr) return;
+      const q = street + ' ' + r.nr;
+      kyBox.textContent = 'Otsin korteriühistut äriregistrist…'; kyBox.hidden = false;
+      let data;
+      try {
+        const res = await fetch('https://ariregister.rik.ee/est/api/autocomplete?q=' + encodeURIComponent(q));
+        data = (await res.json()).data || [];
+      } catch (e) {
+        kyBox.textContent = 'Äriregistri päring ebaõnnestus (' + (e && e.message || 'viga') + '). Sisesta korteriühistu käsitsi.';
+        kyBox.hidden = false;
+        return;
+      }
+      const numRe = new RegExp(reEsc(street) + '\\s+' + reEsc(r.nr) + '(?![0-9A-Za-zÕÄÖÜõäöüŠšŽž/])', 'i');
+      let cands = data.filter(c => c && c.status === 'R' && (String(c.legal_form) === '23' || /korteriühistu|\bKÜ\b/i.test(c.name || '')) && numRe.test(c.name || ''));
+      const town = cands.filter(c => (r.ov && (c.name || '').includes(r.ov)) || (r.ay && (c.name || '').includes(r.ay)));
+      if (town.length) cands = town;
+      kyBox.replaceChildren();
+      if (location.search.includes('debug')) console.log('KÜ otsing', q, data, cands);
+      if (!cands.length) {
+        if (!kyTa.value.trim()) { kyBox.textContent = 'Äriregistrist ei leitud selle aadressiga korteriühistut. Kui KÜ nimi ei sisalda aadressi, sisesta see käsitsi.'; kyBox.hidden = false; }
+        return;
+      }
+      if (cands.length === 1 && !kyTa.value.trim()) { setKy(cands[0], true); return; }
+      if (cands.length === 1 && kyTa.value.trim() === kyText(cands[0])) { kyBox.hidden = true; return; }
+      kyBox.append(el('span', null, cands.length === 1 ? 'Äriregistrist leitud: ' : 'Äriregistrist leitud mitu korteriühistut, vali õige: '));
+      cands.slice(0, 6).forEach(c => {
+        const b = el('button', 'ky-pick', kyText(c)); b.type = 'button';
+        b.addEventListener('click', () => setKy(c, false));
+        kyBox.append(b);
+      });
+      kyBox.hidden = false;
+    }
+    async function search(q) {
+      const my = ++search.n;
+      try {
+        const d = await jsonp(q);
+        if (my !== search.n) return;
+        failed = 0; hint.hidden = true;
+        const arr = (d && (d.addresses || d.aadressid)) || [];
+        items = arr.map(a => ({
+          text: String(a.pikkaadress || a.taisaadress || a.aadresstekst || ''),
+          oid: String(a.ads_oid || ''), adr: String(a.adr_id || ''),
+          kind: String(a.liikVal || ''),
+          raw: { tanav: String(a.liikluspind || ''), nr: String(a.aadress_nr || ''), kohanimi: String(a.nimi || ''), ov: String(a.omavalitsus || ''), ay: String(a.asustusyksus || '') },
+          ehr: a.liikVal === 'EHITISHOONE' ? (findKey(a.ehr || {}, ['ehr_kood', 'ehrKood']) || String(a.tunnus || '')) : '',
+        })).filter(a => a.text).sort((x, y) => (y.kind === 'EHITISHOONE') - (x.kind === 'EHITISHOONE'));
+        active = items.length ? 0 : -1;
+        render();
+        if (!items.length) { hint.textContent = 'In-ADS ei leidnud sellist aadressi. Kontrolli kirjapilti või lisa linna/valla nimi.'; hint.hidden = false; }
+      } catch (e) {
+        if (my !== search.n) return;
+        if (host < HOSTS.length - 1) { host++; return search(q); }
+        failed++; dead = true;
+        hint.textContent = (location.protocol === 'file:')
+          ? 'Brauser ei saanud Maa- ja Ruumiameti In-ADS teenusega ühendust (võrk, tulemüür või brauseri seadistus). Sisesta aadress käsitsi.'
+          : 'Aadressi soovitused (Maa- ja Ruumiameti In-ADS) ei tööta selles vaates. Ava fail „Lähteülesande vorm (põhi v2.0).html“ topeltklõpsuga Chrome\'is, Edge\'is või Firefoxis, või sisesta aadress käsitsi.';
+        hint.hidden = false;
+        close();
+      }
+    }
+    search.n = 0;
+    ta.addEventListener('input', () => {
+      clearTimeout(timer);
+      if (entry('t1r1').ads) delete entry('t1r1').ads;
+      const q = ta.value.trim();
+      if (dead || q.length < 3) { items = []; close(); return; }
+      timer = setTimeout(() => search(q), 300);
+    });
+    ta.addEventListener('keydown', ev => {
+      if (list.hidden) return;
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); active = (active + 1) % items.length; render(); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); active = (active - 1 + items.length) % items.length; render(); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); pick(active < 0 ? 0 : active); }
+      else if (ev.key === 'Escape') { close(); }
+    });
+    ta.addEventListener('blur', () => setTimeout(close, 120));
+  })();
+
+  lastRes = refresh();
+})();
+
+</script>
+</body>
+</html>
