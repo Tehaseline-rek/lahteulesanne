@@ -169,7 +169,7 @@ textarea.def{font-style:italic;color:var(--ink2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .intro ol.howto{margin:4px 0 10px;padding-left:22px}.intro ol.howto li{margin:3px 0}
 .kuwrap{display:flex;flex-direction:column;gap:3px;min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.35}
-.lab .fb{margin-left:6px;border:0;background:none;cursor:pointer;font-size:13px;opacity:.35;padding:0}.row:hover .lab .fb,.lab .fb:focus,.lab .fb.has{opacity:1}.fbbox{grid-column:1/-1;margin-top:6px;background:#eef4fb;border-radius:6px;padding:6px 8px}.fbbox .lab2{font-size:12px;color:var(--muted);margin-bottom:3px}.fbl{display:block;margin:10px 0}.fbl span{display:block;font-size:13px;margin-bottom:3px}.fbbar{display:flex;gap:8px;margin:12px 0}.fbnote{font-size:12px;color:#666}
+.lab .fb,details.text .fb{margin-left:6px;border:0;background:none;cursor:pointer;font-size:13px;opacity:.35;padding:0}.row:hover .lab .fb,.lab .fb:focus,.lab .fb.has,details.text p:hover .fb,details.text li:hover .fb,details.text .fb.has,details.text .fb:focus{opacity:1}.fbbox{grid-column:1/-1;margin-top:6px;background:#eef4fb;border-radius:6px;padding:6px 8px}.fbbox .lab2{font-size:12px;color:var(--muted);margin-bottom:3px}.fbl{display:block;margin:10px 0}.fbl span{display:block;font-size:13px;margin-bottom:3px}.fbbar{display:flex;gap:8px;margin:12px 0}.fbnote{font-size:12px;color:#666}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
@@ -177,7 +177,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <header class="top">
   <div class="bar">
     <div class="brand">
-      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 15:55</span>
+      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 16:00</span>
       <h1 class="app">Projekteerimis-ehitustöövõtu lähteülesande vorm</h1>
     </div>
     <div class="tools">
@@ -214,7 +214,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <li>Peatükis 5 lisa fotod ja olemasolevad dokumendid (failinimi või link).</li>
         <li>Ülal näed, mitu rida on täidetud ning kus on täpsustus puudu või vastuolu. Klõps loenduril näitab need read.</li>
         <li>Valmis lähteülesande laadi alla Wordi failina (nupp „Laadi alla Word“), see läheb hankesse. Täitmine salvestub sinu brauserisse. Konsultandiga jagamiseks või varundamiseks salvesta JSON-fail ja ava see hiljem nupuga „Ava salvestus…“.</li>
-        <li>Tagasiside: klõpsa rea nime juures 💬 ja kirjuta märkus. Märkused kogunevad ja saad need lõpus kõik korraga saata nupuga „💬 Tagasiside“, mis asub lehe ülemises osas teiste nuppude kõrval. Märkused ei lähe lähteülesandesse.</li>
+        <li>Tagasiside: klõpsa rea nime või põhja teksti lõigu juures 💬 ja kirjuta märkus. Märkused kogunevad ja saad need lõpus kõik korraga saata nupuga „💬 Tagasiside“, mis asub lehe ülemises osas teiste nuppude kõrval. Märkused ei lähe lähteülesandesse.</li>
       </ol>
       <div class="legend">
         <span><i style="background:var(--warn)"></i>Oranž joon rea ees tähendab, et rida vajab tähelepanu: täpsustus on puudu või valik on vastuolus mõne teise valikuga. Mida teha, on kirjas rea all oranžis tekstis.</span>
@@ -615,7 +615,7 @@ const LU = (function () {
 
   // ---------- ehitamine ----------
   const main = $('main');
-  let curSection = null, curH2 = null, textBuf = null;
+  let curSection = null, curH2 = null, textBuf = null, curSecName = '';
   let sectionRows = null;
 
   function flushText() { textBuf = null; }
@@ -630,13 +630,33 @@ const LU = (function () {
     }
     textBuf.n++;
     textBuf.s.textContent = 'Põhja tekst (' + textBuf.n + ' lõiku)';
+    let node;
     if (b.k === 'li') {
       if (!textBuf.list) { textBuf.list = el('ul'); textBuf.d.append(textBuf.list); }
-      textBuf.list.append(el('li', null, b.t));
+      node = el('li', null, b.t); textBuf.list.append(node);
     } else {
       textBuf.list = null;
-      textBuf.d.append(el('p', null, b.t));
+      node = el('p', null, b.t); textBuf.d.append(node);
     }
+    const words = b.t.split(/\s+/);
+    const where = (curSecName || 'Sissejuhatus') + ' · „' + words.slice(0, 8).join(' ') + (words.length > 8 ? '…' : '') + '“';
+    const key = 'txt:' + b.t.slice(0, 60);
+    const btn = el('button', 'fb', '💬'); btn.type = 'button';
+    btn.title = 'Märkus selle lõigu kohta (läheb ainult tagasisidesse)'; btn.setAttribute('aria-label', btn.title);
+    node.append(' ', btn);
+    const box = fbBox(key, where, btn);
+    node.after(box);
+  }
+  function fbBox(key, where, btn) {
+    const box = el('div', 'fbbox'); box.hidden = true;
+    const fta = el('textarea'); fta.rows = 2; fta.placeholder = 'Sinu märkus vormi arendajale. See ei lähe lähteülesandesse.';
+    fta.value = (st.fb || {})[key] || '';
+    if (fta.value.trim()) { box.hidden = false; btn.classList.add('has'); }
+    fta.addEventListener('input', () => { st.fb = st.fb || {}; st.fb[key] = fta.value; btn.classList.toggle('has', !!fta.value.trim()); fbUpdate(); changed(true); });
+    btn.addEventListener('click', () => { box.hidden = !box.hidden; if (!box.hidden) fta.focus(); });
+    box.append(el('div', 'lab2', 'Tagasiside vormi kohta'), fta);
+    fbRows[key] = where;
+    return box;
   }
 
   function makeSelect(id, opts, value, label) {
@@ -723,17 +743,7 @@ const LU = (function () {
       markDef(); ta._markDef = markDef;
       requestAnimationFrame(() => autoGrow(ta));
     }
-    {
-      const where = (t.cap || '').split('.')[0] + ' · ' + r.label;
-      const box = el('div', 'fbbox'); box.hidden = true;
-      const fta = el('textarea'); fta.rows = 2; fta.placeholder = 'Sinu märkus selle rea kohta vormi arendajale. See ei lähe lähteülesandesse.';
-      fta.value = (st.fb || {})[r.id] || '';
-      if (fta.value.trim()) { box.hidden = false; fbBtn.classList.add('has'); }
-      fta.addEventListener('input', () => { st.fb = st.fb || {}; st.fb[r.id] = fta.value; fbBtn.classList.toggle('has', !!fta.value.trim()); fbUpdate(); changed(true); });
-      fbBtn.addEventListener('click', () => { box.hidden = !box.hidden; if (!box.hidden) fta.focus(); });
-      box.append(el('div', 'lab2', 'Tagasiside vormi kohta'), fta); row.append(box);
-      fbRows[r.id] = where;
-    }
+    row.append(fbBox(r.id, (t.cap || '').split('.')[0] + ' · ' + r.label, fbBtn));
     const msg = el('div', 'msg');
     row.append(msg);
     rowEls[r.id] = { row, note, subWrap, ta, msg };
@@ -789,6 +799,7 @@ const LU = (function () {
     if (b.k === 'h1' || b.k === 'h2') {
       flushText();
       condBox = null;
+      curSecName = b.n + ' ' + b.t;
       const h = el(b.k === 'h1' ? 'h2' : 'h3', b.k === 'h1' ? 'sec' : 'sub', b.n + ' ' + b.t);
       h.id = 'sec-' + b.n.replace(/\./g, '-');
       const a = el('a', b.k); a.href = '#' + h.id;
