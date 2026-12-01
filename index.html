@@ -177,7 +177,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <header class="top">
   <div class="bar">
     <div class="brand">
-      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 15:15</span>
+      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 15:20</span>
       <h1 class="app">Projekteerimis-ehitustöövõtu lähteülesande vorm</h1>
     </div>
     <div class="tools">
@@ -1025,7 +1025,7 @@ const LU = (function () {
 
   function fbText() {
     const f = st.fb || {};
-    const lines = ['Lähteülesande vormi tagasiside', 'Vormi versioon: ' + FB_VER, 'Roll: ' + (f._roll || '-'), ''];
+    const lines = ['Lähteülesande vormi tagasiside', 'Vormi versioon: ' + FB_VER, ''];
     if ((f._gen || '').trim()) lines.push('ÜLDINE', f._gen.trim(), '');
     const ids = Object.keys(f).filter(k => !k.startsWith('_') && (f[k] || '').trim());
     if (ids.length) { lines.push('MÄRKUSED RIDADE KOHTA'); for (const id of ids) lines.push('- ' + (fbRows[id] || id) + ': ' + f[id].trim()); }
@@ -1036,9 +1036,6 @@ const LU = (function () {
     const body = $('sheetBody'); body.replaceChildren();
     body.append(el('h2', null, 'Tagasiside vormi kohta'));
     body.append(el('p', null, 'Rea kohta saad märkuse kirjutada, klõpsates rea nime juures 💬. Siin saad lisada üldise märkuse ja saata kõik märkused korraga. Märkused ei lähe lähteülesandesse.'));
-    const rl = el('label', 'fbl'); rl.append(el('span', null, 'Sinu roll'));
-    const rs = makeSelect('fbRoll', ['KÜ esindaja', 'Konsultant', 'Pakkuja', 'Muu'], st.fb._roll, 'Sinu roll');
-    rs.addEventListener('change', () => { st.fb._roll = rs.value; changed(true); }); rl.append(rs); body.append(rl);
     const gl = el('label', 'fbl'); gl.append(el('span', null, 'Üldine märkus'));
     const g = el('textarea'); g.rows = 4; g.value = st.fb._gen || ''; g.placeholder = 'Mis oli segane, mis puudu, kui kaua täitmine aega võttis jms';
     g.addEventListener('input', () => { st.fb._gen = g.value; changed(true); }); gl.append(g); body.append(gl);
