@@ -169,7 +169,7 @@ textarea.def{font-style:italic;color:var(--ink2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .intro ol.howto{margin:4px 0 10px;padding-left:22px}.intro ol.howto li{margin:3px 0}
 .kuwrap{display:flex;flex-direction:column;gap:3px;min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.35}
-.lab .fb{margin-left:6px;text-decoration:none;font-size:13px;opacity:.35}.row:hover .lab .fb,.lab .fb:focus{opacity:1}
+.lab .fb{margin-left:6px;border:0;background:none;cursor:pointer;font-size:13px;opacity:.35;padding:0}.row:hover .lab .fb,.lab .fb:focus,.lab .fb.has{opacity:1}.fbbox{grid-column:1/-1;margin-top:6px;background:#eef4fb;border-radius:6px;padding:6px 8px}.fbbox .lab2{font-size:12px;color:var(--muted);margin-bottom:3px}.fbl{display:block;margin:10px 0}.fbl span{display:block;font-size:13px;margin-bottom:3px}.fbbar{display:flex;gap:8px;margin:12px 0}.fbnote{font-size:12px;color:#666}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
@@ -177,12 +177,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <header class="top">
   <div class="bar">
     <div class="brand">
-      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 15:05</span>
+      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 15:15</span>
       <h1 class="app">Projekteerimis-ehitustöövõtu lähteülesande vorm</h1>
     </div>
     <div class="tools">
       <button class="btn primary" id="btnDocx" type="button">Laadi alla Word</button>
-      <a class="btn" id="btnFb" href="#" title="Saada tagasisidet e-kirjaga">💬 Anna tagasisidet</a>
+      <button class="btn" id="btnFb" type="button" title="Tagasiside vormi kohta">💬 Tagasiside</button>
       <button class="btn" id="btnPreview" type="button">Eelvaade</button>
       <button class="btn" id="btnJson" type="button">Salvesta fail (JSON)</button>
       <label class="btn" for="fileIn">Ava salvestus…</label>
@@ -214,7 +214,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <li>Peatükis 5 lisa fotod ja olemasolevad dokumendid (failinimi või link).</li>
         <li>Ülal näed, mitu rida on täidetud ning kus on täpsustus puudu või vastuolu. Klõps loenduril näitab need read.</li>
         <li>Valmis lähteülesande laadi alla Wordi failina (nupp „Laadi alla Word“), see läheb hankesse. Täitmine salvestub sinu brauserisse. Konsultandiga jagamiseks või varundamiseks salvesta JSON-fail ja ava see hiljem nupuga „Ava salvestus…“.</li>
-        <li>Kui midagi on segane või puudu, klõpsa rea juures 💬 või üleval „Anna tagasisidet“. Avaneb e-kiri, kuhu on koht vormis juba kirjas.</li>
+        <li>Tagasiside: klõpsa rea nime juures 💬 ja kirjuta märkus. Märkused kogunevad ja saad need lõpus saata korraga nupuga „💬 Tagasiside“ üleval. Märkused ei lähe lähteülesandesse.</li>
       </ol>
       <div class="legend">
         <span><i style="background:var(--warn)"></i>Oranž joon rea ees tähendab, et rida vajab tähelepanu: täpsustus on puudu või valik on vastuolus mõne teise valikuga. Mida teha, on kirjas rea all oranžis tekstis.</span>
@@ -549,12 +549,12 @@ const LU = (function () {
     return '﻿' + lines.join('\r\n');
   }
   function toJSON(st) {
-    return JSON.stringify({ vorm: 'lahteulesanne-tehaseline', pohi: '2.0', salvestatud: new Date().toISOString(), values: st.values, lisa: st.lisa || {} }, null, 1);
+    return JSON.stringify({ vorm: 'lahteulesanne-tehaseline', pohi: '2.0', salvestatud: new Date().toISOString(), values: st.values, lisa: st.lisa || {}, fb: st.fb || {} }, null, 1);
   }
   function fromJSON(text) {
     const o = JSON.parse(text);
     if (!o || o.vorm !== 'lahteulesanne-tehaseline' || typeof o.values !== 'object') throw new Error('See fail ei ole lähteülesande vormi salvestus.');
-    return { values: o.values || {}, lisa: o.lisa || {}, meta: {} };
+    return { values: o.values || {}, lisa: o.lisa || {}, fb: o.fb || {}, meta: {} };
   }
 
   return { emptyState, fval, chosen, val, subv, ku, isNeg, gasActive, visible, findRow, subsActive, noteApplies, check, docModel, docx, csv, toJSON, fromJSON, formRows, DEFER };
@@ -651,12 +651,9 @@ const LU = (function () {
   }
   const FB_TO = 'kalle.kuusk@eis.ee';
   const FB_VER = ((document.querySelector('.eyebrow') || {}).textContent || '').replace(/^.*·\s*/, '');
-  function fbLink(where) {
-    const subj = 'Lähteülesande vormi tagasiside: ' + where;
-    const body = 'Koht vormis: ' + where + '\nVormi versioon: ' + FB_VER + '\n\nMinu roll (KÜ esindaja / konsultant / pakkuja / muu):\n\nMis oli segane või puudu?\n\nKas leidsid vea? Kirjelda:\n\nEttepanek:\n';
-    return 'mailto:' + FB_TO + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
-  }
-  { const b = document.getElementById('btnFb'); if (b) b.href = fbLink('Üldine'); }
+  const fbRows = {};
+  function fbCount() { const f = st.fb || {}; return Object.keys(f).filter(k => k !== '_roll' && (f[k] || '').trim()).length; }
+  function fbUpdate() { const b = document.getElementById('btnFb'); if (b) b.textContent = '💬 Tagasiside' + (fbCount() ? ' (' + fbCount() + ')' : ''); }
   function autoGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 320) + 'px'; }
 
   function buildRow(t, r) {
@@ -665,12 +662,9 @@ const LU = (function () {
     const row = el('div', 'row'); row.id = 'row-' + r.id;
     const lab = el('div', 'lab', r.label);
     if (t.nonote && r.note.length) for (const n of r.note) lab.append(el('small', null, n));
-    {
-      const fb = el('a', 'fb', '💬');
-      fb.href = fbLink((t.cap || '').split('.')[0] + ' · ' + r.label);
-      fb.title = 'Anna selle rea kohta tagasisidet'; fb.setAttribute('aria-label', fb.title);
-      lab.append(fb);
-    }
+    const fbBtn = el('button', 'fb', '💬'); fbBtn.type = 'button';
+    fbBtn.title = 'Märkus selle rea kohta (läheb ainult tagasisidesse)'; fbBtn.setAttribute('aria-label', fbBtn.title);
+    lab.append(fbBtn);
     row.append(lab);
     const ctl = el('div', 'ctl');
     const e = st.values[r.id] || {};
@@ -728,6 +722,17 @@ const LU = (function () {
       ta.addEventListener('input', () => { entry(r.id).ku = ta.value; autoGrow(ta); markDef(); changed(true); });
       markDef(); ta._markDef = markDef;
       requestAnimationFrame(() => autoGrow(ta));
+    }
+    {
+      const where = (t.cap || '').split('.')[0] + ' · ' + r.label;
+      const box = el('div', 'fbbox'); box.hidden = true;
+      const fta = el('textarea'); fta.rows = 2; fta.placeholder = 'Sinu märkus selle rea kohta vormi arendajale. See ei lähe lähteülesandesse.';
+      fta.value = (st.fb || {})[r.id] || '';
+      if (fta.value.trim()) { box.hidden = false; fbBtn.classList.add('has'); }
+      fta.addEventListener('input', () => { st.fb = st.fb || {}; st.fb[r.id] = fta.value; fbBtn.classList.toggle('has', !!fta.value.trim()); fbUpdate(); changed(true); });
+      fbBtn.addEventListener('click', () => { box.hidden = !box.hidden; if (!box.hidden) fta.focus(); });
+      box.append(el('div', 'lab2', 'Tagasiside vormi kohta'), fta); row.append(box);
+      fbRows[r.id] = where;
     }
     const msg = el('div', 'msg');
     row.append(msg);
@@ -1017,6 +1022,47 @@ const LU = (function () {
       }
     }
   }
+
+  function fbText() {
+    const f = st.fb || {};
+    const lines = ['Lähteülesande vormi tagasiside', 'Vormi versioon: ' + FB_VER, 'Roll: ' + (f._roll || '-'), ''];
+    if ((f._gen || '').trim()) lines.push('ÜLDINE', f._gen.trim(), '');
+    const ids = Object.keys(f).filter(k => !k.startsWith('_') && (f[k] || '').trim());
+    if (ids.length) { lines.push('MÄRKUSED RIDADE KOHTA'); for (const id of ids) lines.push('- ' + (fbRows[id] || id) + ': ' + f[id].trim()); }
+    return lines.join('\n');
+  }
+  function openFb() {
+    st.fb = st.fb || {};
+    const body = $('sheetBody'); body.replaceChildren();
+    body.append(el('h2', null, 'Tagasiside vormi kohta'));
+    body.append(el('p', null, 'Rea kohta saad märkuse kirjutada, klõpsates rea nime juures 💬. Siin saad lisada üldise märkuse ja saata kõik märkused korraga. Märkused ei lähe lähteülesandesse.'));
+    const rl = el('label', 'fbl'); rl.append(el('span', null, 'Sinu roll'));
+    const rs = makeSelect('fbRoll', ['KÜ esindaja', 'Konsultant', 'Pakkuja', 'Muu'], st.fb._roll, 'Sinu roll');
+    rs.addEventListener('change', () => { st.fb._roll = rs.value; changed(true); }); rl.append(rs); body.append(rl);
+    const gl = el('label', 'fbl'); gl.append(el('span', null, 'Üldine märkus'));
+    const g = el('textarea'); g.rows = 4; g.value = st.fb._gen || ''; g.placeholder = 'Mis oli segane, mis puudu, kui kaua täitmine aega võttis jms';
+    g.addEventListener('input', () => { st.fb._gen = g.value; changed(true); }); gl.append(g); body.append(gl);
+    const n = fbCount() - ((st.fb._gen || '').trim() ? 1 : 0);
+    body.append(el('p', null, 'Märkusi ridade kohta: ' + n));
+    const bar = el('div', 'fbbar');
+    const send = el('button', 'btn primary', 'Saada e-kirjaga'); send.type = 'button';
+    send.addEventListener('click', async () => {
+      const txt = fbText(); const subj = 'Lähteülesande vormi tagasiside';
+      let bodyTxt = txt;
+      if (encodeURIComponent(txt).length > 1800) {
+        try { await navigator.clipboard.writeText(txt); } catch (e) {}
+        bodyTxt = 'Tagasiside tekst on kopeeritud lõikelauale. Kleebi see siia (Ctrl+V).\n';
+        toast('Tekst on pikk, see kopeeriti lõikelauale. Kleebi see avanevasse kirja.', 5000);
+      }
+      location.href = 'mailto:' + FB_TO + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bodyTxt);
+    });
+    const copy = el('button', 'btn', 'Kopeeri tekst'); copy.type = 'button';
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(fbText()); toast('Tagasiside on kopeeritud. Saada see aadressile ' + FB_TO + '.', 4000); } catch (e) { toast('Kopeerimine ei õnnestunud.'); } });
+    bar.append(send, copy); body.append(bar);
+    body.append(el('p', 'fbnote', 'Kui e-posti programm ei avane, vajuta „Kopeeri tekst“ ja saada see aadressile ' + FB_TO + '.'));
+    $('overlay').hidden = false; $('btnClose').focus();
+  }
+  { const b = document.getElementById('btnFb'); if (b) { b.addEventListener('click', openFb); fbUpdate(); } }
   $('btnPreview').addEventListener('click', () => { renderSheet(); $('overlay').hidden = false; $('btnClose').focus(); });
   $('btnClose').addEventListener('click', () => { $('overlay').hidden = true; $('btnPreview').focus(); });
   $('overlay').addEventListener('click', ev => { if (ev.target === $('overlay')) $('btnClose').click(); });
