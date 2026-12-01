@@ -169,17 +169,20 @@ textarea.def{font-style:italic;color:var(--ink2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .intro ol.howto{margin:4px 0 10px;padding-left:22px}.intro ol.howto li{margin:3px 0}
 .kuwrap{display:flex;flex-direction:column;gap:3px;min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.35}
+.lab .fb{margin-left:6px;text-decoration:none;font-size:13px;opacity:.35}.row:hover .lab .fb,.lab .fb:focus{opacity:1}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="bar">
     <div class="brand">
-      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 14:25</span>
+      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 15:05</span>
       <h1 class="app">Projekteerimis-ehitustöövõtu lähteülesande vorm</h1>
     </div>
     <div class="tools">
       <button class="btn primary" id="btnDocx" type="button">Laadi alla Word</button>
+      <a class="btn" id="btnFb" href="#" title="Saada tagasisidet e-kirjaga">💬 Anna tagasisidet</a>
       <button class="btn" id="btnPreview" type="button">Eelvaade</button>
       <button class="btn" id="btnJson" type="button">Salvesta fail (JSON)</button>
       <label class="btn" for="fileIn">Ava salvestus…</label>
@@ -211,6 +214,7 @@ textarea.def{font-style:italic;color:var(--ink2)}
         <li>Peatükis 5 lisa fotod ja olemasolevad dokumendid (failinimi või link).</li>
         <li>Ülal näed, mitu rida on täidetud ning kus on täpsustus puudu või vastuolu. Klõps loenduril näitab need read.</li>
         <li>Valmis lähteülesande laadi alla Wordi failina (nupp „Laadi alla Word“), see läheb hankesse. Täitmine salvestub sinu brauserisse. Konsultandiga jagamiseks või varundamiseks salvesta JSON-fail ja ava see hiljem nupuga „Ava salvestus…“.</li>
+        <li>Kui midagi on segane või puudu, klõpsa rea juures 💬 või üleval „Anna tagasisidet“. Avaneb e-kiri, kuhu on koht vormis juba kirjas.</li>
       </ol>
       <div class="legend">
         <span><i style="background:var(--warn)"></i>Oranž joon rea ees tähendab, et rida vajab tähelepanu: täpsustus on puudu või valik on vastuolus mõne teise valikuga. Mida teha, on kirjas rea all oranžis tekstis.</span>
@@ -645,6 +649,14 @@ const LU = (function () {
     s.classList.toggle('empty', !s.value);
     return s;
   }
+  const FB_TO = 'kalle.kuusk@eis.ee';
+  const FB_VER = ((document.querySelector('.eyebrow') || {}).textContent || '').replace(/^.*·\s*/, '');
+  function fbLink(where) {
+    const subj = 'Lähteülesande vormi tagasiside: ' + where;
+    const body = 'Koht vormis: ' + where + '\nVormi versioon: ' + FB_VER + '\n\nMinu roll (KÜ esindaja / konsultant / pakkuja / muu):\n\nMis oli segane või puudu?\n\nKas leidsid vea? Kirjelda:\n\nEttepanek:\n';
+    return 'mailto:' + FB_TO + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  }
+  { const b = document.getElementById('btnFb'); if (b) b.href = fbLink('Üldine'); }
   function autoGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 320) + 'px'; }
 
   function buildRow(t, r) {
@@ -653,6 +665,12 @@ const LU = (function () {
     const row = el('div', 'row'); row.id = 'row-' + r.id;
     const lab = el('div', 'lab', r.label);
     if (t.nonote && r.note.length) for (const n of r.note) lab.append(el('small', null, n));
+    {
+      const fb = el('a', 'fb', '💬');
+      fb.href = fbLink((t.cap || '').split('.')[0] + ' · ' + r.label);
+      fb.title = 'Anna selle rea kohta tagasisidet'; fb.setAttribute('aria-label', fb.title);
+      lab.append(fb);
+    }
     row.append(lab);
     const ctl = el('div', 'ctl');
     const e = st.values[r.id] || {};
