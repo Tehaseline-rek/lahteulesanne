@@ -169,7 +169,7 @@ textarea.def{font-style:italic;color:var(--ink2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .intro ol.howto{margin:4px 0 10px;padding-left:22px}.intro ol.howto li{margin:3px 0}
 .kuwrap{display:flex;flex-direction:column;gap:3px;min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.35}
-.lab .fb,details.text .fb{margin-left:6px;border:0;background:none;cursor:pointer;font-size:13px;opacity:.35;padding:0}.row:hover .lab .fb,.lab .fb:focus,.lab .fb.has,details.text p:hover .fb,details.text li:hover .fb,details.text .fb.has,details.text .fb:focus{opacity:1}.fbbox{grid-column:1/-1;margin-top:6px;background:#eef4fb;border-radius:6px;padding:6px 8px}.fbbox .lab2{font-size:12px;color:var(--muted);margin-bottom:3px}.fbl{display:block;margin:10px 0}.fbl span{display:block;font-size:13px;margin-bottom:3px}.fbbar{display:flex;gap:8px;margin:12px 0}.fbnote{font-size:12px;color:#666}
+.lab .fb,details.text .fb{margin-left:6px;border:0;background:none;cursor:pointer;font-size:13px;opacity:.35;padding:0}.row:hover .lab .fb,.lab .fb:focus,.lab .fb.has,details.text p:hover .fb,details.text li:hover .fb,details.text .fb.has,details.text .fb:focus{opacity:1}.fbbox{grid-column:1/-1;margin-top:6px;background:#eef4fb;border-radius:6px;padding:6px 8px}.fbbox .lab2{font-size:12px;color:var(--muted);margin-bottom:3px}.fbl{display:block;margin:10px 0}.fbl span{display:block;font-size:13px;margin-bottom:3px}.fbbar{display:flex;gap:8px;margin:12px 0}.fbnote{font-size:12px;color:#666}.fbstatus{font-weight:600;color:#1a4d8f;min-height:1.2em}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
@@ -177,7 +177,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <header class="top">
   <div class="bar">
     <div class="brand">
-      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 01.12.2026 16:00</span>
+      <span class="eyebrow">Tehaseline rekonstrueerimine · põhi v2.0 · vorm 02.12.2026 10:00</span>
       <h1 class="app">Projekteerimis-ehitustöövõtu lähteülesande vorm</h1>
     </div>
     <div class="tools">
@@ -670,6 +670,7 @@ const LU = (function () {
     return s;
   }
   const FB_TO = 'kalle.kuusk@eis.ee';
+  const WEB3_KEY = '6f1a6602-18d7-43eb-bd3d-aef29dc17a65';   // Web3Forms võti
   const FB_VER = ((document.querySelector('.eyebrow') || {}).textContent || '').replace(/^.*·\s*/, '');
   const fbRows = {};
   function fbCount() { const f = st.fb || {}; return Object.keys(f).filter(k => k !== '_roll' && (f[k] || '').trim()).length; }
@@ -1053,21 +1054,39 @@ const LU = (function () {
     const n = fbCount() - ((st.fb._gen || '').trim() ? 1 : 0);
     body.append(el('p', null, 'Märkusi ridade kohta: ' + n));
     const bar = el('div', 'fbbar');
-    const send = el('button', 'btn primary', 'Saada e-kirjaga'); send.type = 'button';
+    const status = el('p', 'fbstatus');
+    const send = el('button', 'btn primary', 'Saada tagasiside'); send.type = 'button';
     send.addEventListener('click', async () => {
-      const txt = fbText(); const subj = 'Lähteülesande vormi tagasiside';
-      let bodyTxt = txt;
-      if (encodeURIComponent(txt).length > 1800) {
+      if (!fbCount()) { toast('Kirjuta enne vähemalt üks märkus.'); return; }
+      const txt = fbText();
+      if (!WEB3_KEY) {   // võtit pole: e-kirja varuvariant
         try { await navigator.clipboard.writeText(txt); } catch (e) {}
-        bodyTxt = 'Tagasiside tekst on kopeeritud lõikelauale. Kleebi see siia (Ctrl+V).\n';
-        toast('Tekst on pikk, see kopeeriti lõikelauale. Kleebi see avanevasse kirja.', 5000);
+        location.href = 'mailto:' + FB_TO + '?subject=' + encodeURIComponent('Lähteülesande vormi tagasiside') + '&body=' + encodeURIComponent(encodeURIComponent(txt).length > 1800 ? 'Tagasiside tekst on kopeeritud lõikelauale. Kleebi see siia (Ctrl+V).\n' : txt);
+        status.textContent = 'Kiri avati sinu e-posti programmis. Tagasiside jõuab kohale alles pärast seda, kui vajutad seal „Saada“.';
+        return;
       }
-      location.href = 'mailto:' + FB_TO + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bodyTxt);
+      send.disabled = true; status.textContent = 'Saadan…';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: WEB3_KEY, subject: 'Lähteülesande vormi tagasiside (' + fbCount() + ' märkust)', from_name: 'Lähteülesande vorm', message: txt }) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success !== false) {
+          st.fb = {}; changed(true); fbUpdate();
+          document.querySelectorAll('.fbbox textarea').forEach(t => { t.value = ''; });
+          document.querySelectorAll('.fbbox').forEach(b => { b.hidden = true; });
+          document.querySelectorAll('.fb.has').forEach(b => b.classList.remove('has'));
+          g.value = '';
+          status.textContent = 'Tagasiside on saadetud. Aitäh! Märkused on vormist eemaldatud.';
+          toast('Tagasiside on saadetud. Aitäh!', 4000);
+        } else throw new Error(data.message || ('HTTP ' + res.status));
+      } catch (err) {
+        status.textContent = 'Saatmine ei õnnestunud (' + err.message + '). Märkused on alles. Proovi uuesti või vajuta „Kopeeri tekst“ ja saada see aadressile ' + FB_TO + '.';
+      } finally { send.disabled = false; }
     });
     const copy = el('button', 'btn', 'Kopeeri tekst'); copy.type = 'button';
     copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(fbText()); toast('Tagasiside on kopeeritud. Saada see aadressile ' + FB_TO + '.', 4000); } catch (e) { toast('Kopeerimine ei õnnestunud.'); } });
-    bar.append(send, copy); body.append(bar);
-    body.append(el('p', 'fbnote', 'Kui e-posti programm ei avane, vajuta „Kopeeri tekst“ ja saada see aadressile ' + FB_TO + '.'));
+    bar.append(send, copy); body.append(bar, status);
+    body.append(el('p', 'fbnote', 'Kui saatmine ei õnnestu, vajuta „Kopeeri tekst“ ja saada see aadressile ' + FB_TO + '.'));
     $('overlay').hidden = false; $('btnClose').focus();
   }
   { const b = document.getElementById('btnFb'); if (b) { b.addEventListener('click', openFb); fbUpdate(); } }
