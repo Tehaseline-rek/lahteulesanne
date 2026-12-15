@@ -1,0 +1,641 @@
+<title>Tehaseelementidega rekonstrueerimise kalkulaator</title>
+<meta name="claude:search" content="Kalkulaator korterelamu tehaseliste fassaadielementidega rekonstrueerimise maksumuse ja laenu kuumakse hindamiseks. Kasutaja otsib hoone aadressi järgi, valib tööpaketid ja muudab laenu eeldusi; tabelid ja tulpdiagrammid näitavad maksumust ja kuumakset korteri m² kohta. Renoveerimise kulukalkulaator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: eeldused → kokkuvõte (maksumus + laenumakse) → jaotusriba → tööpakettide valikutabel */
+:root{
+  --bg:#f6f7f8; --panel:#ffffff; --fg:#14181d; --fg2:#4d5560; --muted:#7a828c;
+  --line:#dde1e6; --line2:#eceff2; --accent:#1f5f99; --hover:#eef2f6;
+  --c1:#2a78d6; --c1soft:#a9c8ef; --good:#1b7f4b;
+  --in-bg:#fff8dc; --in-border:#d9a400; --in-fg:#1a1400; --in-focus:#b58900;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121518; --panel:#1a1e22; --fg:#eef1f4; --fg2:#b6bec8; --muted:#8a939d;
+  --line:#2e343b; --line2:#252a30; --accent:#7fb2e6; --hover:#20262c;
+  --c1:#3987e5; --c1soft:#29466b; --good:#5cc08a;
+  --in-bg:#2e2710; --in-border:#b88a00; --in-fg:#fff3c4; --in-focus:#e0b12a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121518; --panel:#1a1e22; --fg:#eef1f4; --fg2:#b6bec8; --muted:#8a939d;
+  --line:#2e343b; --line2:#252a30; --accent:#7fb2e6; --hover:#20262c;
+  --c1:#3987e5; --c1soft:#29466b; --good:#5cc08a;
+  --in-bg:#2e2710; --in-border:#b88a00; --in-fg:#fff3c4; --in-focus:#e0b12a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px;padding-block:24px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.55rem;font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.02rem;font-weight:600;margin:0 0 10px}
+.sub{color:var(--fg2);margin:4px 0 0;max-width:75ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.params input::placeholder{color:var(--muted);opacity:1;font-style:italic}
+.szf{margin-left:auto;font-size:.74rem;color:var(--fg2);font-family:var(--mono);white-space:nowrap}
+.szwrap{margin:0 0 14px}
+#chSize,.szwrap>.legend{max-width:760px}
+#chSize svg{display:block;width:100%;height:auto}
+.sw.dot{border-radius:50%}
+.sw.line{height:2px;width:16px;border-radius:1px;background:var(--fg2)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),340px));gap:12px}
+.photos figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.photos img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;max-width:100%}
+.photos figcaption{padding:6px 10px;display:flex;flex-direction:column;gap:2px;font-size:.84rem}
+.photos figcaption span{color:var(--muted);font-size:.78rem}
+.params{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:12px 16px}
+.params label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--fg2)}
+.params input{font:inherit;font-family:var(--mono);padding:6px 8px;border:1px solid var(--in-border);border-radius:6px;background:var(--in-bg);color:var(--in-fg);width:100%;cursor:text;transition:border-color .15s,box-shadow .15s}
+.params input:hover{border-color:var(--in-focus)}
+.params input:focus{outline:none;border-color:var(--in-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--in-focus) 30%,transparent)}
+.inhint{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--fg2);margin:-4px 0 12px}
+.inhint i{display:inline-block;width:22px;height:14px;border-radius:3px;background:var(--in-bg);border:1.5px solid var(--in-border)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px}
+@media (max-width:760px){.summary{grid-template-columns:1fr}.params{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kpi .u{font-size:.8rem;color:var(--fg2)}
+.kpi .v{font-family:var(--mono);font-size:2.1rem;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.kpi .d{font-size:.78rem;color:var(--muted);font-family:var(--mono)}
+.meter{margin-top:14px}
+.meter .track{position:relative;height:10px;background:var(--line2);border-radius:5px;overflow:hidden}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:5px;transition:width .2s}
+.meter .lab{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.summary>.panel{min-width:0;overflow-x:auto}
+.kv{display:grid;grid-template-columns:1fr auto auto auto;gap:5px 16px;font-size:.87rem}
+.kv span:not(:nth-child(4n+1)){text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kv span:nth-child(4n){color:var(--muted)}
+.kv span:nth-child(4n+2){color:var(--fg2)}
+.kv .kvnote{grid-column:1/-1;text-align:left!important;font-family:var(--sans)!important;color:var(--muted)!important;font-size:.76rem;padding-top:6px}
+.kv .tot{font-weight:600;border-top:1px solid var(--line2);padding-top:5px}
+.split svg{display:block;width:100%;height:auto;overflow:visible}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--fg2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend2{display:none}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:10;max-width:280px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar button{font:inherit;font-size:.82rem;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;cursor:pointer}
+.toolbar button:hover{background:var(--hover)}
+.toolbar .count{margin-left:auto;color:var(--muted);font-size:.82rem}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}
+td.r.muted{color:var(--fg2)}
+tr.pk.off td.r.muted{color:var(--muted)}
+td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pk{cursor:pointer}
+tr.pk:hover td{background:var(--hover)}
+tr.pk.off td{color:var(--muted)}
+tr.pk.off .bar{opacity:.25}
+.wname{font-weight:500}
+.ovrow td{background:var(--bg)}
+.ovrow:first-of-type td,tr.pk+tr.ovrow td{border-top:1px solid var(--line)}
+.ovnote{font-size:.74rem;color:var(--muted);margin-top:2px}
+.bar.ov{background:var(--muted)}
+.codes{font-size:.72rem;color:var(--muted);font-family:var(--mono);margin-left:4px}
+.bar{height:9px;border-radius:0 3px 3px 0;background:var(--c1);min-width:1px}
+.barcell{width:200px}
+tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:none}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.notes{font-size:.82rem;color:var(--fg2)}
+.notes table.offers{min-width:0;width:auto;font-size:.8rem}
+.notes table.offers td,.notes table.offers th{padding:3px 12px 3px 0}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+
+/* Töölaua vaade (≥1100px): kõik kalkulaatori osad ühel ekraanil */
+@media (min-width:1100px){
+  .wrap{max-width:1560px;padding-block:10px 32px;gap:12px}
+  h1{font-size:1.1rem}
+  .eyebrow{font-size:.66rem}
+  .dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+  .colL,.colR{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .panel{padding:10px 12px}
+  h2{font-size:.84rem;margin:0 0 4px}
+  .wrap>header .eyebrow{display:none}
+  .split{display:grid;grid-template-columns:1fr auto;grid-template-areas:'t l' 'c c';column-gap:10px}
+  .split>h2{grid-area:t}
+  .split>.legend{grid-area:l;margin:0;align-self:start}
+  .split>div[id^=ch]{grid-area:c}
+  .split2 .split>.legend{display:none}
+  .split2 .legend2{display:flex}
+  .split2 .split>h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kv .kvnote{display:none}
+  .kpi .d{line-height:1.3}
+  .summary>.panel:first-child{grid-template-columns:.9fr 1.3fr 1fr}
+  .inhint{margin:-2px 0 6px;font-size:.74rem}
+  .params{gap:4px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.08fr) minmax(0,1.5fr)}
+  .params label{font-size:.68rem;gap:2px;letter-spacing:-.005em}
+  .params input{padding:3px 7px}
+  .toolbar{margin-bottom:2px}
+  .toolbar button{padding:1px 9px;font-size:.76rem}
+  table{min-width:0;width:100%;font-size:.76rem}
+  td.l .wname{padding-right:6px}
+  .colL>section[aria-label="Eeldused"]{contain:inline-size}
+  th,td{padding:1.5px 3px}
+  th{letter-spacing:.02em}
+  td.l .wname{font-size:.75rem}
+  th{font-size:.58rem;letter-spacing:.03em}
+  .codes{display:none}
+  .ovnote{display:none}
+  .barcell{width:70px}
+  .bar{height:7px}
+  input[type=checkbox]{width:14px;height:14px;margin:0;vertical-align:middle}
+  .summary{grid-template-columns:1fr;gap:10px}
+  .summary>.panel:first-child{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px;align-items:start}
+  .kpis{display:contents}
+  .meter{margin-top:0}
+  .phead{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;margin-bottom:4px}
+  .phead h2{margin:0}
+  .phead .inhint{margin:0}
+  .params label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td.l .wname{white-space:normal}
+  .dash th:last-child,.dash td.barcell{display:none}
+  .kv .kvnote{padding-top:0}
+  .kpi .u{font-size:.72rem}
+  .kpi .v{font-size:1.55rem;line-height:1.1}
+  .kpi .d{font-size:.7rem}
+  .meter{margin-top:6px}
+  .meter .lab{flex-direction:column;font-size:.68rem;margin-top:2px}
+  .kv{font-size:.76rem;gap:1px 10px}
+  .kv .eyebrow{font-size:.58rem}
+  .kv .kvnote{font-size:.68rem;padding-top:2px}
+  .legend{margin-top:2px;font-size:.72rem;gap:12px}
+  .split2{grid-template-columns:1fr 1fr;gap:10px}
+}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+header>div:first-child,header>.eyebrow{flex-basis:100%}
+.adr{position:relative;flex:1 1 360px;max-width:560px;margin-left:auto;display:flex;align-items:center;gap:8px}
+.adr label{font-size:.8rem;color:var(--fg2);white-space:nowrap}
+.adr input{flex:1;min-width:0;font:inherit;font-size:.84rem;line-height:1.3;padding:2px 8px;border:1px solid var(--in-border);border-radius:6px;background:var(--in-bg);color:var(--in-fg)}
+.adr input:focus{outline:none;border-color:var(--in-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--in-focus) 30%,transparent)}
+.adr input::placeholder{color:var(--muted);font-style:italic;opacity:1}
+#adrMsg{flex:1 1 0;min-width:0;font-size:.74rem;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adrMsg:empty{display:none}
+#adrMsg.err{color:#b45309}
+.phead.hasmsg .inhint{display:none}
+.adrList{position:absolute;left:0;right:0;min-width:420px;top:100%;z-index:30;margin:2px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:280px;overflow:auto;font-size:.82rem}
+.adrList[hidden]{display:none}
+.adrList li{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.adrList li.on,.adrList li:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.adrList small{color:var(--muted);white-space:nowrap}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Korterelamu rekonstrueerimine tehaseliste fassaadielementidega</div>
+    <h1>Tehaselise rekonstrueerimise maksumus ja laenu kuumakse korteri m² kohta</h1>
+    <div class="adr">
+      <label for="p-adr">Hoone aadress</label>
+      <input id="p-adr" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="adrList" placeholder="nt Sääse 5, Tallinn või EHR-kood" title="Vali aadress loendist: maja netopind ja korterite pind täidetakse ehitisregistri (EHR) andmetega.">
+      <ul id="adrList" class="adrList" role="listbox" hidden></ul>
+    </div>
+  </header>
+
+  <div class="dash">
+    <div class="colL">
+  <section class="panel" aria-label="Eeldused">
+    <div class="phead"><h2>Eeldused</h2>
+    <div class="inhint"><i aria-hidden="true"></i>Kollased lahtrid on muudetavad sisendid.</div><span id="adrMsg" aria-live="polite"></span><span id="mS" class="szf"></span></div>
+    <div class="params">
+      <label for="p-toetus">Toetuse osakaal, %<input id="p-toetus" type="number" step="1" min="0" max="100" value="20"></label>
+      <label for="p-intress">Laenu intress, % aastas<input id="p-intress" type="number" step="0.1" min="0" value="4"></label>
+      <label for="p-periood">Laenuperiood, aastat<input id="p-periood" type="number" step="1" min="1" value="30"></label>
+      <label for="p-rf" title="Remondifond peale renoveerimist, % laenu tagasimaksest">Remondifond, % laenumaksest<input id="p-rf" type="number" step="1" min="0" value="15"></label>
+      <label for="p-net">Maja netopind, m²<input id="p-net" type="number" step="10" min="1" value="3560"></label>
+      <label for="p-apt" title="Kui korterite pinda ei tea, jäta lahter tühjaks: siis arvestatakse korterite pinnaks pakkumuste majade keskmine osakaal netopinnast.">Maja korterite pind, m²<input id="p-apt" type="number" step="10" min="1" value="" placeholder="2837"></label>
+      <label for="p-krt">Näidiskorter, m²<input id="p-krt" type="number" step="1" min="1" value="40"></label>
+      <label for="p-res">Tellija reserv, %<input id="p-res" type="number" step="0.5" min="0" value="5"></label>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Tööpaketid">
+    <h2>Tööpaketid</h2>
+    <div class="toolbar">
+      <button id="all" type="button">Vali kõik</button>
+      <button id="none" type="button">Tühjenda</button>
+      <button id="sortBtn" type="button">Järjesta mõju järgi</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th class="l" style="width:22px"></th>
+          <th class="l">Töö</th>
+          <th>Osa,<br>%</th>
+          <th>€/neto<br>m²</th>
+          <th title="€ korteri m² kohta">€/korteri<br>m²</th>
+          <th title="Kuumakse (laen + remondifond), € korteri m² kohta">Kuumakse<br>€/m²</th>
+          <th title="Näidiskorteri kuumakse, € kuus">Näidis-<br>korter, €</th>
+          <th class="l">Osakaal</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot><tr>
+          <td></td><td class="l">Valitud kokku</td>
+          <td class="r">100,0</td><td class="r" id="fN"></td><td class="r" id="fC"></td><td class="r" id="fP"></td><td class="r" id="fK"></td><td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </section>
+    </div>
+    <div class="colR">
+  <section class="summary" aria-label="Kokkuvõte">
+    <div class="panel">
+      <div class="kpis">
+        <div class="kpi"><div class="u">Maksumus, € korteri m²</div><div class="v" id="kCost"></div><div class="d" id="kCostD"></div></div>
+        <div class="kpi"><div class="u">Kuumakse (laen + remondifond), € m² kohta</div><div class="v" id="kPay"></div><div class="d" id="kPayD"></div></div>
+      </div>
+      <div class="meter" aria-hidden="true">
+        <div class="track"><div class="fill" id="mFill"></div></div>
+        <div class="lab"><span id="mL"></span><span id="mR"></span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="kv" id="kv"></div>
+    </div>
+  </section>
+
+  <section class="panel split" aria-label="Maja maksumus">
+    <h2>Kogu maja maksumus, € koos KM-ga</h2>
+    <div id="chHouse"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--c1)"></i>Laen</span>
+      <span><i class="sw" style="background:var(--c1soft)"></i>Toetus</span>
+    </div>
+  </section>
+
+  <section class="split2" aria-label="Kuumaksed">
+    <div class="panel split">
+      <h2 id="chKrtTitle">Näidiskorteri kuumakse, €</h2>
+      <div id="chKrt"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>Laenumakse</span><span><i class="sw" style="background:var(--c1soft)"></i>Remondifond</span></div>
+    </div>
+    <div class="panel split">
+      <h2>Kuumakse, €/korteri m² kuus</h2>
+      <div id="chPay"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>Laenumakse</span><span><i class="sw" style="background:var(--c1soft)"></i>Remondifond</span></div>
+    </div>
+    <div class="legend legend2" style="grid-column:1/-1;margin:0 2px"><span><i class="sw" style="background:var(--c1)"></i>Laenumakse</span><span><i class="sw" style="background:var(--c1soft)"></i>Remondifond</span></div>
+  </section>
+    </div>
+  </div>
+
+
+  <section class="panel notes" aria-label="Metoodika">
+    <h2>Kuidas arvutatud</h2>
+    <p class="sub" style="margin:0 0 8px;max-width:none">Vali tööd, mida tehakse. Hinnad põhinevad 25 tehaseliste fassaadielementidega korterelamu rekonstrueerimise pakkumuse keskmisel maksumusel netopinna m² kohta. Sisesta oma maja netopind ja korterite pind, et saada maja maksumus ja kuumakse korteri m² kohta. Hinnad sisaldavad üldkulusid, tellija reservi ja käibemaksu 24%.</p>
+    <h2 style="margin-top:4px">Maksumuse sõltuvus hoone suurusest</h2>
+    <div class="szwrap"><div id="chSize"></div>
+    <div class="legend"><span><i class="sw dot" style="background:var(--c1)"></i>Pakkumus</span><span><i class="sw line"></i>Trendijoon</span><span><i class="sw dot" style="background:var(--in-border)"></i>Sinu maja (kalkulaatori tulemus valitud töödega)</span></div>
+    <p class="sub" style="margin:4px 0 0;font-size:.76rem;max-width:none">Pakkumuste maksumus koos üldkulude, projekteerimise, käibemaksu 24% ja kalkulaatoris sisestatud tellija reserviga (<span id="szRes"></span>%). Trendijoon: logaritmiline, R² = <span id="szR2"></span>.</p></div>
+
+    <ul>
+      <li>Iga tööpaketi maksumus on kõigi pakkumuste keskmine otsene maksumus netopinna m² kohta. Pakkumuse eelarveread on tööpakettidesse jaotatud eelarve koodide järgi (näiteks 11 lammutus, 32 ja 42 fassaad ja aknad, 71 veevarustus ja kanalisatsioon). Kui töö pakkumuses puudub või on selgelt osalises mahus (alla veerandi teiste pakkumuste mediaanist), siis selle paketi keskmisesse see pakkumus ei lähe. Tööpaketi reale hiirega liikudes näed, mitu pakkumust keskmises on ja milline on vahemik.</li>
+      <li>Tööpakettide read näitavad otseseid ehitustöid koos käibemaksuga. Veerg „Osa, %“ näitab töö osakaalu valitud tööde kogumaksumusest.</li>
+      <li>„Projekteerimine ja eeluuringud“ on eraldi valitav rida. See sisaldab projekteerimist (eel-, põhi- ja tööprojekt, elementide projekteerimine), ehitise auditit ja eeluuringuid, energiamärgist ja geodeetilist alusplaani. Tööde järel tehtavad mõõdistused (õhuhulgad, müra, rõhutest) on üldkuludes. Projekteerimisele lisandub käibemaks, aga mitte ehitusplatsi üldkulud ega tellija reserv.</li>
+      <li>Rida „Üldkulud“ sisaldab ehitusplatsi korralduskulusid (8) ja üldkulusid (9), keskmiselt <span id="ovPct"></span>% otsestest ehitustöödest. Seda rida valida ei saa, summa arvutatakse valitud ehitustööde mahu järgi.</li>
+      <li>Rida „Tellija reserv“ on ehitustööde reserv: see arvutatakse valitud ehitustööde ja üldkulude summast sisendis määratud protsendiga, projekteerimine reservi alusesse ei kuulu. Pakkumustes oli reserv 2–10%, enamasti 5%, seetõttu arvestatakse reservi kõigile ühtemoodi. Seda rida valida ei saa, summa arvutatakse valitud tööde mahu järgi. Tööpakettide tabeli veerus „Osa, %“ on reservi osakaal väiksem kui sisestatud protsent (vaikimisi 5% asemel 4,7%). Seal on aluseks kogumaksumus, mis sisaldab ka reservi ennast (5 / 105 ≈ 4,8%) ja projekteerimist, mille pealt reservi ei arvestata.</li>
+      <li>Fassaad ja aknad on üks pakett, sest osas pakkumustes on aknad fassaadielementide hinnas.</li>
+      <li>Kui töid ära jätta, vähenevad ka üldkulud samas proportsioonis. Tegelikult on osa üldkuludest püsivad, seega väikese töömahu korral on m² hind pigem kõrgem.</li>
+      <li>Toetus arvestatakse käibemaksuga kogumaksumusest. Laen on kogumaksumus miinus toetus ning makse arvutatakse annuiteetmaksena. Kuumakse = laenumakse + remondifond, kusjuures remondifond on sisestatud protsent laenu tagasimaksest.</li>
+      <li>Hoone suuruse parandus: pakkumuste m² hind langeb hoone suurenedes (vt graafikut). Tööpakettide keskmised korrutatakse teguriga, mis on trendijoone väärtus sisestatud netopinnal jagatud kõigi pakkumuste keskmisega. Tegur on 1,00 umbes <span id="szGm"></span> m² suurusel majal. Väiksemal majal on see üle 1 ja suuremal alla 1. Kui netopind on väljaspool pakkumuste vahemikku (<span id="szRange"></span> m²), kasutatakse vahemiku piiri.</li>
+      <li>Maja kogumaksumus = €/neto m² × sisestatud netopind. Korteri m² hind ja kuumakse = kogumaksumus ÷ sisestatud korterite pind. Vaikimisi maja netopind on 3560 m², sellise maja suuruse parandus on 1,00. Kui korterite pinda ei tea, jäta see lahter tühjaks: siis arvestatakse korterite pinnaks <span class="aptPct"></span>% sisestatud netopinnast ja lahtris on näha hinnatud väärtus. See on pakkumuste majade keskmine korterite pinna osakaal netopinnast.</li>
+    </ul>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = {"packages": [{"key": "projekt", "name": "Projekteerimine ja eeluuringud", "codes": "03", "avg": 12.491, "n": 25, "min": 4.1, "max": 28.5, "excl": [], "noOv": true}, {"key": "lammutus", "name": "Ettevalmistus ja lammutus", "codes": "11", "avg": 15.3, "n": 23, "min": 6.5, "max": 26.0, "excl": ["Anne 85, Tartu", "Uus 3, Kohtla-Järve"]}, {"key": "valis", "name": "Välisrajatised, trepid, varikatused, haljastus", "codes": "14–18", "avg": 24.194, "n": 24, "min": 8.5, "max": 80.5, "excl": ["Kuldnoka 10, Tallinn"]}, {"key": "sokkel", "name": "Sokli ja vundamendi soojustus, aluspõrand", "codes": "22–23", "avg": 8.13, "n": 24, "min": 2.9, "max": 18.4, "excl": ["Tartu 52, Iisaku"]}, {"key": "fassaad", "name": "Fassaadi soojustus tehaseelementidega, aknad", "codes": "32, 42", "avg": 182.203, "n": 25, "min": 106.5, "max": 265.8, "excl": []}, {"key": "uksed", "name": "Välis-, korteri- ja tuletõkkeuksed", "codes": "43, 52", "avg": 18.48, "n": 25, "min": 4.9, "max": 42.4, "excl": []}, {"key": "rodud", "name": "Rõdud ja rõdupiirded", "codes": "46–47", "avg": 58.776, "n": 21, "min": 23.9, "max": 111.2, "excl": ["Tartu 52, Iisaku", "Uus 3, Kohtla-Järve", "Aasa 16, Kiviõli", "R. T. Hanseni 9, Iisaku"]}, {"key": "katus", "name": "Katuse soojustus ja katusekate", "codes": "48", "avg": 38.943, "n": 25, "min": 15.5, "max": 79.4, "excl": []}, {"key": "kelder", "name": "Keldriboksid, vaheseinad ja põrandad", "codes": "51, 56", "avg": 17.155, "n": 17, "min": 5.2, "max": 43.7, "excl": ["Irve 1, Viljandi", "Teaduse 17, Saku", "Anne 85, Tartu", "Kalda tee 2, Tartu", "Kesk 63, Sillamäe", "Pikk 96, Tartu", "Keskuse 5, Kehra", "Sääse 5, Tallinn"]}, {"key": "sisev", "name": "Siseviimistlus, trepikojad, inventar", "codes": "53–55, 62", "avg": 33.081, "n": 24, "min": 10.4, "max": 72.7, "excl": ["Kalda tee 2, Tartu"]}, {"key": "vk", "name": "Veevarustus ja kanalisatsioon", "codes": "71", "avg": 31.496, "n": 24, "min": 12.4, "max": 44.7, "excl": ["Kalda tee 2, Tartu"]}, {"key": "kyte", "name": "Küttesüsteem ja soojussõlm", "codes": "721–723", "avg": 36.822, "n": 24, "min": 9.1, "max": 64.5, "excl": ["Pikk 96, Tartu"]}, {"key": "vent", "name": "Ventilatsioon (soojustagastusega)", "codes": "724–725, 68", "avg": 44.278, "n": 25, "min": 28.7, "max": 72.7, "excl": []}, {"key": "elekter", "name": "Elektrisüsteem", "codes": "74", "avg": 14.744, "n": 25, "min": 5.0, "max": 37.7, "excl": []}, {"key": "pv", "name": "Päikeseelektrijaam", "codes": "747–749", "avg": 5.519, "n": 15, "min": 1.1, "max": 12.2, "excl": ["Anne 49, Tartu", "Anne 85, Tartu", "Pikk 96, Tartu", "Tartu 52, Iisaku", "Keskuse 5, Kehra", "Aasa 16, Kiviõli", "Ehitajate tee 51, Tallinn", "Kirsiaia 3, Vana-Vigala", "R. T. Hanseni 9, Iisaku", "Sääse 5, Tallinn"]}, {"key": "norkvool", "name": "Nõrkvool ja automaatika", "codes": "75", "avg": 7.834, "n": 20, "min": 1.4, "max": 31.0, "excl": ["Ehitajate tee 39, Tallinn", "Anne 85, Tartu", "Kalda tee 2, Tartu", "Kalda tee 20, Tartu", "Pikk 96, Tartu"]}], "ov": 0.05617, "offers": [{"name": "Aasa 16, Kiviõli", "n": 120, "net": 3210, "eur": 647.7, "resPct": 5.0, "eurRes": 680.1, "chk": 0.0}, {"name": "Anne 1, Tartu", "n": 90, "net": 5636, "eur": 505.8, "resPct": 5.0, "eurRes": 531.1, "chk": 0.0}, {"name": "Anne 49, Tartu", "n": 115, "net": 6654, "eur": 455.3, "resPct": 3.0, "eurRes": 469.0, "chk": 0.0}, {"name": "Anne 85, Tartu", "n": 75, "net": 5510, "eur": 418.6, "resPct": 5.0, "eurRes": 439.5, "chk": -0.0}, {"name": "Ehitajate tee 39, Tallinn", "n": 79, "net": 4519, "eur": 458.7, "resPct": 4.9, "eurRes": 481.3, "chk": 0.0}, {"name": "Ehitajate tee 51, Tallinn", "n": 80, "net": 4529, "eur": 464.6, "resPct": 5.0, "eurRes": 487.8, "chk": 0.0}, {"name": "Irve 1, Viljandi", "n": 45, "net": 3288, "eur": 497.5, "resPct": 5.0, "eurRes": 522.4, "chk": 0.0}, {"name": "Kalda tee 2, Tartu", "n": 110, "net": 7290, "eur": 415.2, "resPct": 5.0, "eurRes": 436.0, "chk": 0.0}, {"name": "Kalda tee 20, Tartu", "n": 95, "net": 5850, "eur": 572.3, "resPct": 5.0, "eurRes": 600.9, "chk": -0.0}, {"name": "Kalda tee 28, Tartu", "n": 88, "net": 5955, "eur": 517.5, "resPct": 9.9, "eurRes": 568.6, "chk": 0.0}, {"name": "Kaunase 1, Tartu", "n": 75, "net": 5309, "eur": 453.7, "resPct": 5.0, "eurRes": 476.3, "chk": 0.0}, {"name": "Kesk 63, Sillamäe", "n": 32, "net": 1538, "eur": 708.0, "resPct": 5.0, "eurRes": 743.4, "chk": 0.0}, {"name": "Keskuse 5, Kehra", "n": 59, "net": 3775, "eur": 523.1, "resPct": 5.0, "eurRes": 549.3, "chk": 0.0}, {"name": "Kirsiaia 3, Vana-Vigala", "n": 18, "net": 1601, "eur": 738.1, "resPct": 2.0, "eurRes": 752.8, "chk": -0.0}, {"name": "Kuldnoka 10, Tallinn", "n": 60, "net": 3956, "eur": 503.4, "resPct": 5.0, "eurRes": 528.5, "chk": 0.0}, {"name": "Männiku 3, Voka", "n": 55, "net": 3203, "eur": 590.1, "resPct": 3.0, "eurRes": 608.0, "chk": -25370.4}, {"name": "Pikk 96, Tartu", "n": 45, "net": 3439, "eur": 441.6, "resPct": 5.1, "eurRes": 464.3, "chk": 10645.3}, {"name": "R. T. Hanseni 9, Iisaku", "n": 30, "net": 1882, "eur": 662.6, "resPct": 5.0, "eurRes": 695.7, "chk": 0.0}, {"name": "Sääse 5, Tallinn", "n": 59, "net": 3523, "eur": 476.8, "resPct": 3.0, "eurRes": 491.1, "chk": 0.0}, {"name": "Sõpruse 1, Tartu", "n": 55, "net": 3378, "eur": 522.7, "resPct": 5.0, "eurRes": 548.8, "chk": 0.0}, {"name": "Tammsaare tee 69, Tallinn", "n": 89, "net": 5650, "eur": 471.3, "resPct": 5.0, "eurRes": 494.9, "chk": -0.0}, {"name": "Tartu 52, Iisaku", "n": 27, "net": 1799, "eur": 725.4, "resPct": 5.0, "eurRes": 761.7, "chk": -0.0}, {"name": "Teaduse 17, Saku", "n": 20, "net": 1973, "eur": 707.1, "resPct": 2.9, "eurRes": 727.8, "chk": 0.0}, {"name": "Uus 1, Tartu", "n": 45, "net": 3204, "eur": 622.8, "resPct": 5.0, "eurRes": 653.9, "chk": 0.0}, {"name": "Uus 3, Kohtla-Järve", "n": 44, "net": 1752, "eur": 780.7, "resPct": 8.0, "eurRes": 843.2, "chk": 0.0}], "size": {"a": 2220.0721, "b": -203.5831, "mean": 555.224, "min": 1538, "max": 7290, "r2": 0.75, "gm": 3561}, "aptRatio": 0.7968, "aptN": 25};
+const $ = id => document.getElementById(id);
+const sel = new Set(DATA.packages.map(p=>p.key));
+let sortByImpact = false;
+const fmt = (v,d=0) => v.toLocaleString('et-EE',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+function params(){
+  const n = id => { const v=parseFloat($(id).value); return isFinite(v)?v:0; };
+  return {toetus:n('p-toetus')/100, i:n('p-intress')/100/12, months:Math.max(1,n('p-periood')*12), rf:n('p-rf')/100,
+    res:n('p-res')/100, km:0.24, krt:n('p-krt'), net:n('p-net'), apt:(n('p-apt')>0 ? n('p-apt') : n('p-net')*APT_RATIO), aptEst:!(n('p-apt')>0)};
+}
+// Kui korterite pinda pole sisestatud, hinnatakse see pakkumuste majade keskmise korterite pinna ja netopinna suhtega (DATA.aptRatio).
+const APT_RATIO = DATA.aptRatio;
+const af = (i,n) => i===0 ? 1/n : i/(1-Math.pow(1+i,-n));
+
+// Alus: iga tööpaketi keskmine otsene maksumus netopinna m² kohta (ilma KM-ta) kõigi pakkumuste põhjal,
+// millele lisanduvad keskmised üldkulud (DATA.ov), tellija reserv (sisend) ja käibemaks.
+function calc(P,a){
+  const pk={}; const m=(1+DATA.ov)*(1+P.res);
+  let cost=0, full=0, work=0, over=0, vat=0, dsel=0, gen=0, rsv=0;
+  DATA.packages.forEach(p=>{
+    const d=p.avg, exVat=d*(p.noOv?1:m), c=exVat*(1+P.km), dc=d*(1+P.km);  // projekteerimisele üldkulusid ega tellija reservi ei lisata
+    pk[p.key]={cost:c, dc, dpay:dc*(1-P.toetus)*a};
+    full+=c;
+    if(sel.has(p.key)){ cost+=c; work+=d; over+=exVat-d; vat+=exVat*P.km; dsel+=dc;
+      const g=p.noOv?0:d*DATA.ov; gen+=g; rsv+=p.noOv?0:(d+g)*P.res; }
+  });
+  const t={cost, toetus:cost*P.toetus, laen:cost*(1-P.toetus), pay:cost*(1-P.toetus)*a, work, over, vat};
+  t.ovc = cost - dsel;
+  t.ovpay = t.ovc*(1-P.toetus)*a;
+  t.genc = gen*(1+P.km); t.genpay = t.genc*(1-P.toetus)*a;   // üldkulud koos KM-ga
+  t.resc = rsv*(1+P.km); t.respay = t.resc*(1-P.toetus)*a;   // tellija reserv koos KM-ga
+  return {pk, t, full, fullPay:full*(1-P.toetus)*a};
+}
+// Hoone suuruse parandus: pakkumuste m² hinna logaritmiline trend netopinna järgi (DATA.size),
+// jagatud pakkumuste keskmisega. Väljaspool pakkumuste pindalavahemikku hoitakse parandus piiril.
+function trend(net){ const S=DATA.size, x=Math.min(Math.max(net||S.gm,S.min),S.max); return S.a+S.b*Math.log(x); }
+function sizeFactor(net){ return trend(net)/DATA.size.mean; }
+function scaleObj(o,k){ const r={}; for(const key in o){ const v=o[key]; r[key]= typeof v==='number'? v*k : (v&&typeof v==='object'? scaleObj(v,k) : v); } return r; }
+function compute(){
+  const P=params(), a=af(P.i,P.months)*(1+P.rf);  // kuumakse = laenumakse + remondifond
+  const f=sizeFactor(P.net);             // hoone suuruse parandus
+  const N=scaleObj(calc(P,a),f);         // € netopinna m² kohta
+  const k = P.apt>0 ? P.net/P.apt : 0;   // €/neto m² → €/korteri m²
+  const R=scaleObj(N,k);
+  return Object.assign(R,{P,N,k,f});
+}
+
+function render(){
+  const R=compute(), P=R.P, t=R.t;
+  $('p-apt').placeholder = P.net>0 ? `${fmt(Math.round(P.net*APT_RATIO))} (hinnang)` : '';
+  $('kCost').textContent=fmt(t.cost);
+  $('kCostD').textContent=`toetus −${fmt(t.toetus)} · laen ${fmt(t.laen)} €/m²`;
+  $('kPay').textContent=fmt(t.pay,2);
+  $('kPayD').textContent=`${fmt(P.krt)} m² korter: ${fmt(t.pay*P.krt)} € kuus`;
+  const share = R.full ? t.cost/R.full : 0;
+  $('mFill').style.width=(share*100)+'%';
+  $('mL').textContent=`Valitud ${fmt(share*100)}% täismahust`;
+  $('mR').textContent=`kõik tööd: ${fmt(R.full)} €/m² · ${fmt(R.fullPay,2)} €/m² kuus`;
+  $('mS').textContent=`Hoone suuruse parandus ×${fmt(R.f,2)}`+((P.net<DATA.size.min||P.net>DATA.size.max)?' (netopind väljaspool pakkumuste vahemikku)':'');
+  renderSizeChart(R);
+  const A=P.apt;
+  const n=R.N.t;
+  const lines=[
+    ['Tööd ja projekteerimine (ilma KM-ta)',t.work+t.over,n.work+n.over,''],
+    ['Käibemaks 24%',t.vat,n.vat,''],
+    ['Maksumus kokku',t.cost,n.cost,'tot'],
+    [`Toetus ${fmt(P.toetus*100)}%`,-t.toetus,-n.toetus,''],
+    ['Laenusumma',t.laen,n.laen,'tot'],
+  ];
+  const hd=s=>`<span class="eyebrow" style="text-align:right">${s}</span>`;
+  $('kv').innerHTML=`<span></span>${hd('€/neto m²')}${hd('€/korteri m²')}${hd('Maja kokku, €')}`+
+    lines.map(([l,v,vn,c])=>`<span class="${c}">${l}</span><span class="${c}">${fmt(vn)}</span><span class="${c}">${fmt(v)}</span><span class="${c}">${fmt(v*A)}</span>`).join('')+
+    `<span>Laenumakse kuus</span><span>${fmt(n.pay/(1+P.rf),2)}</span><span>${fmt(t.pay/(1+P.rf),2)}</span><span>${fmt(t.pay/(1+P.rf)*A)}</span>`+
+    `<span>Remondifond kuus (${fmt(P.rf*100)}%)</span><span>${fmt(n.pay*P.rf/(1+P.rf),2)}</span><span>${fmt(t.pay*P.rf/(1+P.rf),2)}</span><span>${fmt(t.pay*P.rf/(1+P.rf)*A)}</span>`+
+    `<span class="tot">Kuumakse kokku</span><span class="tot">${fmt(n.pay,2)}</span><span class="tot">${fmt(t.pay,2)}</span><span class="tot">${fmt(t.pay*A)}</span>`+
+    `<span class="kvnote">Maja: netopind ${fmt(P.net)} m², korterite pind ${fmt(P.apt)} m²${P.aptEst?` (hinnang, ${fmt(APT_RATIO*100,1)}% netopinnast)`:''}</span>`;
+  renderSplit(R); renderTable(R);
+}
+
+function niceStep(max){ const raw=max/5, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
+function hbar(el, rows, opt){
+  // rows: [{label, segs:[{v,fill,name}], total}]
+  const W=Math.max(300, el.clientWidth||760), narrow=W<520;
+  const dense=innerWidth>=1100;
+  const padL=narrow?(dense?84:92):(opt.padL||120), padR=narrow?(opt.padRn||(dense?84:96)):(opt.padR||130), rowH=dense?27:44, h=dense?18:24, top=dense?3:6;
+  const H=top+rows.length*rowH+(dense?14:22);
+  const maxV=Math.max(...rows.map(r=>r.total))*1.02||1;
+  const x=v=>padL+v/maxV*(W-padL-padR);
+  const step=niceStep(maxV*(narrow?1.6:1));
+  let g='';
+  for(let v=0; v<=maxV+1e-9; v+=step){
+    g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${top-2}" y2="${top+rows.length*rowH-8}" stroke="var(--line2)"/>`+
+       `<text x="${x(v)}" y="${top+rows.length*rowH+(dense?6:8)}" text-anchor="middle" font-size="${dense?10.5:12}" fill="var(--muted)" font-family="var(--mono)">${opt.tick(v)}</text>`;
+  }
+  rows.forEach((r,i)=>{
+    const y=top+i*rowH;
+    g+=`<text x="${padL-10}" y="${y+h/2+5}" text-anchor="end" font-size="${dense?12:(narrow?12.5:14)}" fill="var(--fg)" font-family="var(--sans)">${r.label}</text>`;
+    let cx=x(0);
+    r.segs.forEach((s,j)=>{
+      const w=Math.max(0,x(s.v)-x(0)-(j<r.segs.length-1?2:0));
+      g+=`<rect class="seg" data-r="${i}" data-s="${j}" x="${cx}" y="${y}" width="${w}" height="${h}" rx="3" fill="${s.fill}"/>`;
+      if(opt.seg && s.name){
+        const lab=opt.seg(s.v), fs=dense?10.5:(narrow?11:12.5), need=lab.length*fs*0.62+10;
+        if(w>=need) g+=`<text x="${cx+w/2}" y="${y+h/2+4.5}" text-anchor="middle" font-size="${fs}" fill="${s.ink||'var(--fg)'}" font-family="var(--mono)" pointer-events="none">${lab}</text>`;
+      }
+      cx+=x(s.v)-x(0);
+    });
+    g+=`<text x="${x(r.total)+8}" y="${y+h/2+5}" font-size="${dense?12:(narrow?12.5:14)}" fill="var(--fg)" font-family="var(--mono)">${opt.val(r.total)}</text>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria}">${g}</svg>`;
+  const tip=$('tip');
+  el.querySelectorAll('.seg').forEach(s=>{
+    s.addEventListener('mousemove',ev=>{const r=rows[+s.dataset.r], sg=r.segs[+s.dataset.s];
+      tip.innerHTML=`<b>${r.label}</b><br>${sg.name?sg.name+': ':''}${opt.val(sg.v)}${r.segs.length>1?'<br>Kokku: '+opt.val(r.total):''}`;
+      tip.hidden=false; tip.style.left=Math.min(ev.clientX+14,innerWidth-290)+'px'; tip.style.top=(ev.clientY+14)+'px';});
+    s.addEventListener('mouseleave',()=>tip.hidden=true);
+  });
+}
+function renderSplit(R){
+  const A=R.P.apt, t=R.t, P=R.P;
+  const house=c=>[{v:c*(1-P.toetus)*A,fill:'var(--c1)',ink:'#ffffff',name:'Laen'},{v:c*P.toetus*A,fill:'var(--c1soft)',name:'Toetus'}];
+  const payseg=p=>[{v:p/(1+P.rf),fill:'var(--c1)',ink:'#ffffff',name:'Laenumakse'},{v:p*P.rf/(1+P.rf),fill:'var(--c1soft)',name:'Remondifond'}];
+  const perm=c=>[{v:c*(1-P.toetus),fill:'var(--c1)',ink:'#ffffff',name:'Laen'},{v:c*P.toetus,fill:'var(--c1soft)',name:'Toetus'}];
+  const mln=v=>fmt(v/1e6,2)+' mln €';
+  hbar($('chHouse'),[
+    {label:'Valitud tööd',segs:house(t.cost),total:t.cost*A},
+    {label:'Kõik tööd',segs:house(R.full),total:R.full*A},
+  ],{tick:v=>fmt(v/1e6,1),val:mln,seg:v=>fmt(v/1e6,2)+' mln',aria:'Kogu maja maksumus',padR:120});
+  const K=P.krt;
+  $('chKrtTitle').textContent=`Näidiskorter (${fmt(K)} m²), € kuus`;
+  hbar($('chKrt'),[
+    {label:'Valitud tööd',segs:payseg(t.pay*K),total:t.pay*K},
+    {label:'Kõik tööd',segs:payseg(R.fullPay*K),total:R.fullPay*K},
+  ],{tick:v=>fmt(v),val:v=>fmt(v)+' €',seg:v=>fmt(v),aria:'Näidiskorteri kuumakse',padR:110});
+  hbar($('chPay'),[
+    {label:'Valitud tööd',segs:payseg(t.pay),total:t.pay},
+    {label:'Kõik tööd',segs:payseg(R.fullPay),total:R.fullPay},
+  ],{tick:v=>fmt(v,v<10&&v%1?1:0),val:v=>fmt(v,2)+' €/m²',seg:v=>fmt(v,2),aria:'Kuumakse korteri m² kohta',padR:150});
+}
+
+function renderSizeChart(R){
+  const el=$('chSize'); if(!el) return;
+  const W=Math.max(300,Math.min(760,el.clientWidth||760)), H=Math.round(W<500?260:300), pl=52, pr=14, pt=10, pb=40;
+  const K=(1+R.P.res)*(1+R.P.km);  // nagu kalkulaatoris: tellija reserv (sisend) + käibemaks
+  const S=DATA.size, pts=DATA.offers.map(o=>({n:o.name,x:o.net,y:o.eur*K}));
+  const net=R.P.net, un=Math.min(Math.max(net,S.min),S.max), uy=R.N.t.cost;
+  const x0=1000,x1=8000, ys=pts.map(p=>p.y).concat(uy>0?[uy]:[]), y0=Math.floor((Math.min(...ys)-60)/100)*100, y1=Math.ceil((Math.max(...ys)+40)/100)*100;
+  const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr), Y=v=>pt+(y1-v)/(y1-y0)*(H-pt-pb);
+  let g='';
+  for(let v=y0; v<=y1; v+=100) g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line2)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">${fmt(v)}</text>`;
+  for(let v=x0; v<=x1; v+=1000) g+=`<text x="${X(v)}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--mono)">${fmt(v)}</text>`;
+  g+=`<text x="${(pl+W-pr)/2}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="var(--fg2)" font-family="var(--sans)">Hoone netopind, m²</text>`;
+  g+=`<text x="12" y="${pt+(H-pt-pb)/2}" text-anchor="middle" font-size="11.5" fill="var(--fg2)" font-family="var(--sans)" transform="rotate(-90 12 ${pt+(H-pt-pb)/2})">€/neto m² koos KM ja reserviga</text>`;
+  let d='';
+  for(let v=S.min; v<=S.max; v+=50) d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y((S.a+S.b*Math.log(v))*K).toFixed(1);
+  g+=`<path d="${d}" fill="none" stroke="var(--fg2)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  pts.forEach((p,i)=>{ g+=`<circle class="pt" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="5.5" fill="var(--c1)" stroke="var(--panel)" stroke-width="2"/>`; });
+  if(net>0 && uy>0){ const ux=X(Math.min(Math.max(net,x0),x1));
+    g+=`<line x1="${ux}" x2="${ux}" y1="${pt}" y2="${H-pb}" stroke="var(--in-border)" stroke-dasharray="2 3"/>`;
+    g+=`<circle cx="${X(un)}" cy="${Y(uy)}" r="7" fill="var(--in-border)" stroke="var(--panel)" stroke-width="2"/>`;
+    const lx=X(un)+(X(un)>W-190?-10:10);
+    g+=`<text x="${lx}" y="${Y(uy)-10}" text-anchor="${X(un)>W-190?'end':'start'}" font-size="12" fill="var(--fg)" font-family="var(--sans)">Sinu maja: ${fmt(uy)} €/neto m²</text>`;
+  }
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Maksumus netopinna m² kohta hoone suuruse järgi">${g}</svg>`;
+  $('szR2').textContent=fmt(S.r2,2); $('szRes').textContent=fmt(R.P.res*100,1);
+  const tip=$('tip');
+  el.querySelectorAll('.pt').forEach(c=>{
+    c.addEventListener('mousemove',ev=>{const p=pts[+c.dataset.i]; tip.innerHTML=`<b>${p.n}</b><br>Netopind ${fmt(p.x)} m²<br>${fmt(p.y)} €/neto m² koos KM ja reserviga`; tip.hidden=false; tip.style.left=Math.min(ev.clientX+14,innerWidth-290)+'px'; tip.style.top=(ev.clientY+14)+'px';});
+    c.addEventListener('mouseleave',()=>tip.hidden=true);
+  });
+}
+
+function ovRow(name,codes,note,c,cN,pay,tot,maxC,krt){
+  return `<tr class="ovrow">
+      <td></td>
+      <td class="l"><span class="wname">${name}</span><span class="codes">${codes}</span><div class="ovnote">${note}</div></td>
+      <td class="r">${tot>0?fmt(c/tot*100,1):'–'}</td>
+      <td class="r muted">${fmt(cN)}</td>
+      <td class="r">${fmt(c)}</td>
+      <td class="r">${fmt(pay,2)}</td>
+      <td class="r">${fmt(pay*krt)}</td>
+      <td class="l barcell"><div class="bar ov" style="width:${c/maxC*100}%"></div></td>
+    </tr>`;
+}
+function renderTable(R){
+  let pks=DATA.packages.slice();
+  if(sortByImpact) pks.sort((a,b)=>R.pk[b.key].dc-R.pk[a.key].dc);
+  const maxC=Math.max(R.t.ovc,...pks.map(p=>R.pk[p.key].dc));
+  $('tbody').innerHTML=pks.map(p=>{
+    const r=R.pk[p.key], on=sel.has(p.key);
+    const tip=`${p.n} pakkumust, vahemik ${fmt(p.min*(1+R.P.km))}–${fmt(p.max*(1+R.P.km))} €/neto m² koos KM-ga`;
+    return `<tr class="pk ${on?'':'off'}" data-k="${p.key}" title="${tip}">
+      <td><input type="checkbox" id="cb-${p.key}" ${on?'checked':''} aria-label="${p.name}"></td>
+      <td class="l"><span class="wname">${p.name}</span><span class="codes">${p.codes}</span></td>
+      <td class="r">${on&&R.t.cost>0?fmt(r.dc/R.t.cost*100,1):'–'}</td>
+      <td class="r muted">${fmt(R.N.pk[p.key].dc)}</td>
+      <td class="r">${fmt(r.dc)}</td>
+      <td class="r">${fmt(r.dpay,2)}</td>
+      <td class="r">${fmt(r.dpay*R.P.krt)}</td>
+      <td class="l barcell"><div class="bar" style="width:${r.dc/maxC*100}%"></div></td>
+    </tr>`;}).join('') + ovRow('Üldkulud','8, 9',`Arvutatakse automaatselt: ${fmt(DATA.ov*100,1)}% valitud ehitustööde maksumusest`,R.t.genc,R.N.t.genc,R.t.genpay,R.t.cost,maxC,R.P.krt)
+     + ovRow('Tellija reserv','reserv',`Arvutatakse automaatselt: ${fmt(R.P.res*100,1)}% valitud ehitustööde ja üldkulude maksumusest`,R.t.resc,R.N.t.resc,R.t.respay,R.t.cost,maxC,R.P.krt);
+  $('fC').textContent=fmt(R.t.cost); $('fN').textContent=fmt(R.N.t.cost); $('fP').textContent=fmt(R.t.pay,2); $('fK').textContent=fmt(R.t.pay*R.P.krt);
+  $('count').textContent=`Valitud ${sel.size} / ${DATA.packages.length}`;
+  $('sortBtn').textContent=sortByImpact?'Eelarve järjekord':'Järjesta mõju järgi';
+}
+
+$('tbody').addEventListener('click',ev=>{
+  const tr=ev.target.closest('tr.pk'); if(!tr) return;
+  const k=tr.dataset.k;
+  if(ev.target.type!=='checkbox'){ sel.has(k)?sel.delete(k):sel.add(k); }
+  else { ev.target.checked?sel.add(k):sel.delete(k); }
+  render(); const cb=$('cb-'+k); if(cb) cb.focus();
+});
+$('all').onclick=()=>{DATA.packages.forEach(p=>sel.add(p.key)); render();};
+$('none').onclick=()=>{sel.clear(); render();};
+$('sortBtn').onclick=()=>{sortByImpact=!sortByImpact; render();};
+document.querySelectorAll('.params input').forEach(i=>i.addEventListener('input',render));
+let rsT; addEventListener('resize',()=>{clearTimeout(rsT); rsT=setTimeout(render,120);});
+// Joonista graafikud uuesti, kui nende konteineri laius muutub (nt pärast paigutuse valmimist)
+const chartW={};
+if('ResizeObserver' in window){
+  const ro=new ResizeObserver(es=>{ let ch=false; es.forEach(e=>{const w=Math.round(e.contentRect.width); if(chartW[e.target.id]!==w){chartW[e.target.id]=w; ch=true;}}); if(ch){clearTimeout(rsT); rsT=setTimeout(render,60);} });
+  ['chHouse','chKrt','chPay','chSize'].forEach(id=>ro.observe($(id)));
+}
+(function(){
+  $('ovPct').textContent=fmt(DATA.ov*100,1);
+  document.querySelectorAll('.aptPct').forEach(e=>e.textContent=fmt(DATA.aptRatio*100,1));
+  { const tt=`Kui korterite pinda ei tea, jäta see lahter tühjaks: siis arvestatakse korterite pinnaks ${fmt(DATA.aptRatio*100,1)}% sisestatud netopinnast`; document.querySelector('label[for="p-apt"]').title=tt; $('p-apt').title=tt; }
+  $('szGm').textContent=fmt(Math.round(DATA.size.gm/100)*100);
+  $('szRange').textContent=fmt(DATA.size.min)+'–'+fmt(DATA.size.max);
+})();
+// ---------- Aadressiotsing (Maa- ja Ruumiameti In-ADS) ja hoone andmed ehitisregistrist (EHR) ----------
+(function(){
+  const inp=$('p-adr'), list=$('adrList'), msg=$('adrMsg');
+  const ADS=['https://aks.geoportaal.ee/inaks/inaadress/gazetteer','https://inaadress.maaamet.ee/inaadress/gazetteer'];
+  const EHR=['https://livekluster.ehr.ee/api/building/v2/buildingData?ehr_code=','https://devkluster.ehr.ee/api/building/v2/buildingData?ehr_code='];
+  const inClaude=!!window.claude || location.protocol!=='file:' && /claude\.ai|claudeusercontent|anthropic/.test(location.hostname+document.referrer);
+  const BLOCK='Aadressiotsing ja ehitisregistri päring ei tööta claude.ai vaates (lehe turvapiirang ei luba väliseid päringuid). Ava kalkulaatori HTML-fail oma arvutis brauseris või sisesta pindalad käsitsi.';
+  let seq=0, n=0, host=0, items=[], act=-1, timer=null, dead=false;
+  const say=(t,ok)=>{msg.textContent=t; msg.title=t; msg.className=ok?'':'err'; msg.parentElement.classList.toggle('hasmsg',!!t);};
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function jsonp(q){
+    return new Promise((res,rej)=>{
+      const cb='__inads'+(++seq), sc=document.createElement('script'); let done=false;
+      const end=()=>{done=true; clearTimeout(to); try{delete window[cb];}catch(e){window[cb]=undefined;} sc.remove();};
+      window[cb]=d=>{if(!done){end();res(d);}};
+      sc.onerror=()=>{if(!done){end();rej(new Error('net'));}};
+      const to=setTimeout(()=>{if(!done){end();rej(new Error('timeout'));}},6000);
+      sc.src=ADS[host]+'?'+new URLSearchParams({address:q,results:'8',appartment:'0',tech:'0',ihist:'0',ehr1:'1',callback:cb});
+      document.head.append(sc);
+    });
+  }
+  function findKey(o,keys,d){ if(!o||typeof o!=='object'||d>4) return ''; for(const k of keys) if(o[k]!=null&&o[k]!=='') return String(o[k]);
+    for(const v of Object.values(o)){const r=findKey(v,keys,(d||0)+1); if(r) return r;} return ''; }
+  function close(){list.hidden=true; inp.setAttribute('aria-expanded','false'); act=-1;}
+  function draw(){
+    if(!items.length){close();return;}
+    list.innerHTML=items.map((a,i)=>`<li role="option" id="adr-${i}" data-i="${i}" class="${i===act?'on':''}" aria-selected="${i===act}"><span>${esc(a.text)}</span>${a.ehr?`<small>EHR ${esc(a.ehr)}</small>`:''}</li>`).join('');
+    list.hidden=false; inp.setAttribute('aria-expanded','true');
+  }
+  async function search(q){
+    const my=++n;
+    try{
+      const d=await jsonp(q); if(my!==n) return;
+      const arr=(d&&(d.addresses||d.aadressid))||[];
+      items=arr.map(a=>({text:String(a.pikkaadress||a.taisaadress||a.aadresstekst||''), kind:String(a.liikVal||''),
+        ehr:a.liikVal==='EHITISHOONE'?(findKey(a.ehr||{},['ehr_kood','ehrKood'])||String(a.tunnus||'')):''}))
+        .filter(a=>a.text).sort((x,y)=>(y.kind==='EHITISHOONE')-(x.kind==='EHITISHOONE'));
+      act=items.length?0:-1; draw();
+      if(!items.length) say('Sellist aadressi ei leitud. Kontrolli kirjapilti või lisa linna või valla nimi.');
+    }catch(e){
+      if(my!==n) return;
+      if(host<ADS.length-1){host++; return search(q);}
+      dead=true; close();
+      say(inClaude?BLOCK:'Maa- ja Ruumiameti aadressiteenusega ei saanud ühendust. Sisesta pindalad käsitsi.');
+    }
+  }
+  const num=v=>{const x=Number(String(v).replace(',','.')); return isFinite(x)&&x>0?x:0;};
+  async function ehrFill(code,label){
+    code=String(code||'').trim(); if(!/^\d{9}$/.test(code)) return;
+    say('Laen ehitisregistri andmeid…',true);
+    let j=null, err='';
+    for(const h of EHR){
+      try{const r=await fetch(h+encodeURIComponent(code)); if(r.ok){j=await r.json(); break;} err='HTTP '+r.status;}
+      catch(e){err=(e&&e.message)||'viga';}
+    }
+    const e=j&&j.ehitis;
+    if(!e){ say(j?'Ehitisregistrist ei leitud koodiga '+code+' hoonet.':(inClaude?BLOCK:'Ehitisregistri päring ebaõnnestus ('+err+'). Sisesta pindalad käsitsi.')); return; }
+    const pohi=e.ehitisePohiandmed||{};
+    const net=num(pohi.suletud_netopind);
+    const apt=num((((e.ehitiseKasutusotstarbed||{}).kasutusotstarve)||[]).filter(x=>!x.ehos_id).map(x=>x.eluruumidePind).find(Boolean));
+    const osad=(((e.ehitiseKehand||{}).kehand)||[]).flatMap(k=>(((k.ehitiseOsad||{}).ehitiseOsa)||[]));
+    const krt=osad.filter(o=>o.liik==='K').length;
+    const yr=(e.ehitiseAndmed||{}).esmaneKasutus;
+    if(net) $('p-net').value=Math.round(net);
+    $('p-apt').value=apt?Math.round(apt):'';
+    render();
+    const bits=[];
+    if(krt) bits.push(krt+' korterit');
+    if(yr) bits.push('kasutusel '+yr);
+    if(!net) bits.push('netopind puudub');
+    if(!apt) bits.push('eluruumide pind puudub, kasutatakse hinnangut');
+    say('EHR '+code+': '+bits.join(', ')+'. Pindalad täidetud, kontrolli üle.',true);
+  }
+  function pick(i){
+    const a=items[i]; if(!a) return;
+    inp.value=a.text; close();
+    if(a.ehr) ehrFill(a.ehr,a.text);
+    else say('Valitud aadressil ei ole ehitisregistri hoonet (nt katastriüksus). Vali hoone aadress või sisesta EHR-kood.');
+  }
+  inp.addEventListener('input',()=>{
+    clearTimeout(timer); const q=inp.value.trim();
+    if(/^\d{9}$/.test(q)){close(); ehrFill(q); return;}
+    if(dead){ if(q.length>=3) say(inClaude?BLOCK:'Aadressiteenus ei vasta. Sisesta 9-kohaline EHR-kood või pindalad käsitsi.'); return; }
+    if(q.length<3){items=[];close();return;}
+    timer=setTimeout(()=>search(q),300);
+  });
+  inp.addEventListener('keydown',ev=>{
+    if(list.hidden) return;
+    if(ev.key==='ArrowDown'){ev.preventDefault(); act=(act+1)%items.length; draw();}
+    else if(ev.key==='ArrowUp'){ev.preventDefault(); act=(act-1+items.length)%items.length; draw();}
+    else if(ev.key==='Enter'){ev.preventDefault(); pick(act<0?0:act);}
+    else if(ev.key==='Escape') close();
+  });
+  list.addEventListener('mousedown',ev=>{const li=ev.target.closest('li'); if(li){ev.preventDefault(); pick(+li.dataset.i);}});
+  inp.addEventListener('blur',()=>setTimeout(close,150));
+})();
+render();
+</script>
